@@ -38,6 +38,10 @@
           <button class="nav-link active" id="tabTareas" data-bs-toggle="pill" data-bs-target="#vistaTareas" type="button"
             role="tab" aria-controls="vistaTareas" aria-selected="true">Tareas</button>
         </li>
+        <li class="nav-item" role="presentation">
+          <button class="nav-link" id="tabCalendario" data-bs-toggle="pill" data-bs-target="#vistaCalendario" type="button"
+            role="tab" aria-controls="vistaCalendario" aria-selected="false">Calendario</button>
+        </li>
       </ul>
 
       <button class="btn-perfil" type="button" aria-label="Perfil">
@@ -169,6 +173,7 @@
                     </div>
                     <h3 class="card-title">Terminar la landing page</h3>
                     <p class="card-text">Maquetar la sección de inicio con Bootstrap y revisar que se vea bien en celular.</p>
+                    <button type="button" class="btn btn-toggle-tarea"><i class="bi bi-check-circle"></i> Marcar como completada</button>
                   </div>
                 </article>
               </div>
@@ -182,12 +187,13 @@
                     </div>
                     <h3 class="card-title">Estudiar eventos en JavaScript</h3>
                     <p class="card-text">Repasar addEventListener y hacer los ejercicios del laboratorio de eventos.</p>
+                    <button type="button" class="btn btn-toggle-tarea"><i class="bi bi-check-circle"></i> Marcar como completada</button>
                   </div>
                 </article>
               </div>
 
               <div class="col">
-                <article class="card tarjeta-tarea">
+                <article class="card tarjeta-tarea tarjeta-completada">
                   <div class="card-body">
                     <div class="encabezado-tarjeta">
                       <span class="badge rounded-pill estado-tarea estado-completada">Completada</span>
@@ -195,12 +201,13 @@
                     </div>
                     <h3 class="card-title">Subir avances a GitHub</h3>
                     <p class="card-text">Hacer commit y push del proyecto individual con los avances del Sprint 1.</p>
+                    <button type="button" class="btn btn-toggle-tarea"><i class="bi bi-arrow-counterclockwise"></i> Volver a pendiente</button>
                   </div>
                 </article>
               </div>
 
               <div class="col">
-                <article class="card tarjeta-tarea">
+                <article class="card tarjeta-tarea tarjeta-completada">
                   <div class="card-body">
                     <div class="encabezado-tarjeta">
                       <span class="badge rounded-pill estado-tarea estado-completada">Completada</span>
@@ -208,6 +215,7 @@
                     </div>
                     <h3 class="card-title">Armar el tablero en Trello</h3>
                     <p class="card-text">Crear las listas del Sprint 1 y una tarjeta por cada tarea del proyecto.</p>
+                    <button type="button" class="btn btn-toggle-tarea"><i class="bi bi-arrow-counterclockwise"></i> Volver a pendiente</button>
                   </div>
                 </article>
               </div>
@@ -221,6 +229,7 @@
                     </div>
                     <h3 class="card-title">Repasar la guía de Java</h3>
                     <p class="card-text">Leer la guía del taller y practicar clases, objetos y constructores.</p>
+                    <button type="button" class="btn btn-toggle-tarea"><i class="bi bi-check-circle"></i> Marcar como completada</button>
                   </div>
                 </article>
               </div>
@@ -228,6 +237,13 @@
             </div>
           </div>
         </section>
+      </section>
+
+      <!------------------- Sección Calendario ----------------------->
+      <section class="tab-pane fade vista" id="vistaCalendario" role="tabpanel" aria-labelledby="tabCalendario" tabindex="0">
+        <article class="panel panel-calendario flex-fill">
+          <h2 class="titulo-panel">Calendario</h2>
+        </article>
       </section>
 
     </main>
@@ -239,7 +255,8 @@
     integrity="sha384-YvpcrYf0tY3lHB60NNkmXc5s9fDVZLESaAA55NDzOxhy9GkcIdslK1eN7N6jIeHz"
     crossorigin="anonymous"></script>
 
-  <!-- Lógica propia -->
-  <script src="js/app.js" defer></script>
+  <!-- Lógica propia (taskManager.js va primero porque index.js usa la clase) -->
+  <script src="js/taskManager.js" defer></script>
+  <script src="js/index.js" defer></script>
 </body>
 </html>

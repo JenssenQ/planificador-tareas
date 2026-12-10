@@ -25,7 +25,8 @@ planificador-tareas/
 ├── css/
 │   └── styles.css
 ├── js/
-│   └── app.js
+│   ├── index.js
+│   └── taskManager.js
 ├── img/
 │   └── backgroundOrganizadorTareas.jpg
 └── README.md

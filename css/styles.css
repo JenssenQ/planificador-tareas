@@ -1,18 +1,22 @@
 /*roots*/
 :root {
-    /* Colores del wideframe */
-    --color-ventana: #d9d9d9;
-    /* fondo de la ventana */
-    --color-panel: #ffffff;
-    /* paneles blancos */
-    --color-campo: #d9d9d9;
-    /* inputs, badges y pestaña activa */
+    /* Colores del diseño final (estilo vidrio sobre fondo oscuro) */
+    --color-acento: #ffd84d;
+    /* botones principales y pestaña activa */
+    --color-oscuro: #1a1a1a;
+    /* texto sobre amarillo, badges y filtro activo */
+    --color-texto: #ffffff;
+    --color-texto-suave: rgba(255, 255, 255, 0.7);
+
+    --color-ventana: rgba(0, 0, 0, 0.45);
+    --borde-ventana: rgba(255, 255, 255, 0.15);
+    --color-panel: rgba(255, 255, 255, 0.08);
+    --borde-panel: rgba(255, 255, 255, 0.14);
+    --color-campo: rgba(255, 255, 255, 0.1);
+    --borde-campo: rgba(255, 255, 255, 0.25);
+    --borde-suave: rgba(255, 255, 255, 0.35);
     --color-gris: #8e8e93;
-    /* botones principales */
-    --color-tarjeta: #ebebeb;
-    /* tarjetas de tareas */
-    --color-texto: #1e1e1e;
-    --color-texto-suave: #5c5c5c;
+    /* fondo mientras carga la foto */
 
     /* Estados de las tareas */
     --color-pendiente: #f6b26b;
@@ -22,10 +26,12 @@
     /* Medidas */
     --radio-ventana: 28px;
     --radio-panel: 24px;
+    --radio-tarjeta: 18px;
     --radio-campo: 12px;
+    --radio-boton: 14px;
     --espacio: 24px;
 
-    /* Escala de la ventana: el wideframe mide 1440 x 1024, si la pantalla es más
+    /* Escala de la ventana: el diseño mide 1440 x 1024, si la pantalla es más
        chica la ventana se achica igual en ancho y alto (nunca pasa de 1) */
     --escala: min(1, tan(atan2(100vw, 1440px)), tan(atan2(100vh, 1024px)));
 
@@ -53,7 +59,7 @@ body {
     background-repeat: no-repeat;
 }
 
-/* VENTANA */
+/* VENTANA (vidrio oscuro que desenfoca la foto de atrás) */
 .ventana {
     display: flex;
     flex-direction: column;
@@ -62,10 +68,13 @@ body {
 
     width: 1298px;
     height: 854px;
-    padding: 46px 44px 40px;
+    padding: 45px 43px 39px;
     transform: scale(var(--escala));
 
     background-color: var(--color-ventana);
+    -webkit-backdrop-filter: blur(24px);
+    backdrop-filter: blur(24px);
+    border: 1px solid var(--borde-ventana);
     border-radius: var(--radio-ventana);
 }
 
@@ -83,31 +92,38 @@ body {
     justify-content: center;
     align-items: center;
     width: 180px;
-    height: 50px;
+    height: 44px;
 
     font-size: 16px;
     font-weight: 600;
     color: var(--color-texto);
     text-decoration: none;
+    background-color: var(--color-campo);
+    border: 1px solid var(--borde-campo);
+    border-radius: var(--radio-boton);
 }
 
 .nav-pildora {
     --bs-nav-link-color: var(--color-texto);
     --bs-nav-link-hover-color: var(--color-texto);
-    --bs-nav-pills-link-active-bg: var(--color-campo);
-    --bs-nav-pills-link-active-color: var(--color-texto);
+    --bs-nav-pills-link-active-bg: var(--color-acento);
+    --bs-nav-pills-link-active-color: var(--color-oscuro);
 
     flex-wrap: nowrap;
-    gap: 10px;
-    padding: 8px 9px;
-    background-color: var(--color-panel);
+    gap: 0;
+    height: 52px;
+    padding: 5px;
+    background-color: var(--color-campo);
+    border: 1px solid var(--borde-campo);
     border-radius: 50px;
 }
 
 .nav-pildora .nav-link {
-    width: 86px;
-    height: 36px;
-    padding: 0;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    height: 40px;
+    padding: 0 23px;
     font-size: 16px;
     font-weight: 600;
     border-radius: 50px;
@@ -118,13 +134,14 @@ body {
     display: flex;
     justify-content: center;
     align-items: center;
+    margin-right: 2px;
     width: 52px;
     height: 52px;
 
     font-size: 24px;
     color: var(--color-texto);
-    background-color: var(--color-panel);
-    border: 0;
+    background-color: var(--color-campo);
+    border: 1px solid var(--borde-campo);
     border-radius: 50%;
 }
 
@@ -146,7 +163,7 @@ body {
     min-height: 0;
 }
 
-/* alto de los paneles según el wideframe (380 / 280 y 268 / 392) */
+/* alto de los paneles según el diseño (380 / 280 y 268 / 392) */
 .columna-izq {
     grid-template-rows: 380fr 280fr;
     flex: 0 0 31.4%;
@@ -161,9 +178,11 @@ body {
 /* PANELES */
 .panel {
     min-height: 0;
-    padding: 32px;
+    padding: 31px;
     overflow-y: auto;
+    color: var(--color-texto);
     background-color: var(--color-panel);
+    border: 1px solid var(--borde-panel);
     border-radius: var(--radio-panel);
 }
 
@@ -200,32 +219,57 @@ body {
 .panel-formulario .form-control,
 .panel-formulario .form-select {
     height: 44px;
-    padding: 0 16px;
+    padding: 0 15px;
     font-size: 15px;
     color: var(--color-texto);
+    /* hace que el icono del calendario y las opciones salgan en oscuro */
+    color-scheme: dark;
     background-color: var(--color-campo);
-    border: 0;
+    border: 1px solid var(--borde-campo);
     border-radius: var(--radio-campo);
 }
 
 .panel-formulario textarea.form-control {
     height: 104px;
-    padding-top: 12px;
+    padding-top: 11px;
     resize: none;
 }
 
 .panel-formulario .form-control:focus,
 .panel-formulario .form-select:focus {
+    color: var(--color-texto);
     background-color: var(--color-campo);
+    border-color: var(--color-acento);
+    box-shadow: 0 0 0 3px rgba(255, 216, 77, 0.2);
 }
 
 .panel-formulario ::placeholder {
     color: var(--color-texto);
-    opacity: 0.8;
+    opacity: 0.6;
+}
+
+/* flecha blanca del select y opciones oscuras */
+.panel-formulario .form-select {
+    background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3e%3cpath fill='none' stroke='%23ffffff' stroke-linecap='round' stroke-linejoin='round' stroke-width='2' d='m2 5 6 6 6-6'/%3e%3c/svg%3e");
+    background-position: right 15px center;
+}
+
+/* mientras no hay estado elegido se ve como el placeholder */
+.panel-formulario .form-select:has(option[value=""]:checked) {
+    color: rgba(255, 255, 255, 0.6);
+}
+
+.panel-formulario .form-select option {
+    color: var(--color-texto);
+    background-color: var(--color-oscuro);
 }
 
 /* ALERTA DE ERROR (queda en el espacio libre, arriba de los botones) */
 .alerta-form {
+    --bs-alert-color: #ffc2c2;
+    --bs-alert-bg: rgba(255, 107, 107, 0.15);
+    --bs-alert-border-color: rgba(255, 107, 107, 0.45);
+
     margin: 8px 0 0;
     padding: 8px 12px;
     font-size: 13px;
@@ -240,39 +284,41 @@ body {
 }
 
 .btn-agregar {
-    --bs-btn-color: #ffffff;
-    --bs-btn-bg: var(--color-gris);
-    --bs-btn-border-color: var(--color-gris);
-    --bs-btn-hover-color: #ffffff;
-    --bs-btn-hover-bg: #7a7a80;
-    --bs-btn-hover-border-color: #7a7a80;
-    --bs-btn-active-color: #ffffff;
-    --bs-btn-active-bg: #6e6e73;
-    --bs-btn-active-border-color: #6e6e73;
+    --bs-btn-color: var(--color-oscuro);
+    --bs-btn-bg: var(--color-acento);
+    --bs-btn-border-color: var(--color-acento);
+    --bs-btn-hover-color: var(--color-oscuro);
+    --bs-btn-hover-bg: #ffe27a;
+    --bs-btn-hover-border-color: #ffe27a;
+    --bs-btn-active-color: var(--color-oscuro);
+    --bs-btn-active-bg: #f2c928;
+    --bs-btn-active-border-color: #f2c928;
+    --bs-btn-focus-shadow-rgb: 255, 216, 77;
 
     width: 190px;
     height: 48px;
     font-size: 15px;
     font-weight: 600;
-    border-radius: var(--radio-campo);
+    border-radius: var(--radio-boton);
 }
 
 .btn-limpiar {
     --bs-btn-color: var(--color-texto);
-    --bs-btn-bg: var(--color-panel);
-    --bs-btn-border-color: var(--color-texto);
+    --bs-btn-bg: transparent;
+    --bs-btn-border-color: rgba(255, 255, 255, 0.4);
     --bs-btn-hover-color: var(--color-texto);
     --bs-btn-hover-bg: var(--color-campo);
-    --bs-btn-hover-border-color: var(--color-texto);
+    --bs-btn-hover-border-color: rgba(255, 255, 255, 0.6);
     --bs-btn-active-color: var(--color-texto);
-    --bs-btn-active-bg: var(--color-campo);
-    --bs-btn-active-border-color: var(--color-texto);
+    --bs-btn-active-bg: var(--borde-campo);
+    --bs-btn-active-border-color: rgba(255, 255, 255, 0.6);
+    --bs-btn-focus-shadow-rgb: 255, 255, 255;
 
     width: 110px;
     height: 48px;
     font-size: 15px;
     font-weight: 600;
-    border-radius: var(--radio-campo);
+    border-radius: var(--radio-boton);
 }
 
 /* LISTA DE TAREAS */
@@ -302,43 +348,67 @@ body {
 .btn-filtro {
     --bs-btn-color: var(--color-texto);
     --bs-btn-bg: transparent;
-    --bs-btn-border-color: var(--color-texto);
+    --bs-btn-border-color: var(--borde-suave);
     --bs-btn-hover-color: var(--color-texto);
     --bs-btn-hover-bg: var(--color-campo);
-    --bs-btn-hover-border-color: var(--color-texto);
-    --bs-btn-active-color: #ffffff;
-    --bs-btn-active-bg: var(--color-gris);
-    --bs-btn-active-border-color: var(--color-gris);
+    --bs-btn-hover-border-color: rgba(255, 255, 255, 0.6);
+    --bs-btn-active-color: var(--color-oscuro);
+    --bs-btn-active-bg: #ffffff;
+    --bs-btn-active-border-color: #ffffff;
+    --bs-btn-focus-shadow-rgb: 255, 255, 255;
 
     height: 34px;
-    padding: 0 20px;
+    padding: 0 14px;
     font-size: 13px;
     font-weight: 600;
     border-radius: 50px;
 }
 
-/* solo aquí dentro hace scroll */
+/* solo aquí dentro hace scroll (la barra queda a 8px del borde del panel) */
 .lista-tareas {
     flex: 1;
     min-height: 0;
-    margin-right: -20px;
-    padding-right: 12px;
+    margin-right: -24px;
+    padding-right: 18px;
     padding-bottom: 32px;
     overflow-y: auto;
-    scrollbar-width: thin;
-    scrollbar-color: var(--color-texto-suave) transparent;
+}
+
+.lista-tareas::-webkit-scrollbar {
+    width: 6px;
+}
+
+.lista-tareas::-webkit-scrollbar-track {
+    background: transparent;
+}
+
+.lista-tareas::-webkit-scrollbar-thumb {
+    background-color: var(--borde-suave);
+    border-radius: 3px;
+}
+
+/* Firefox (en Chrome estas dos propiedades anularían la barra de arriba) */
+@supports not selector(::-webkit-scrollbar) {
+    .lista-tareas {
+        scrollbar-width: thin;
+        scrollbar-color: var(--borde-suave) transparent;
+    }
 }
 
 /* TARJETAS */
 .tarjeta-tarea {
     height: 200px;
-    background-color: var(--color-tarjeta);
-    border: 0;
-    border-radius: var(--radio-panel);
+    color: var(--color-texto);
+    background-color: var(--color-panel);
+    border: 1px solid var(--borde-panel);
+    border-radius: var(--radio-tarjeta);
+    transition: background-color 0.2s, border-color 0.2s;
 }
 
 .tarjeta-tarea .card-body {
-    padding: 20px;
+    display: flex;
+    flex-direction: column;
+    padding: 21px 19px 17px;
 }
 
 .encabezado-tarjeta {
@@ -348,10 +418,12 @@ body {
 }
 
 .estado-tarea {
-    padding: 7px 24px;
+    height: 26px;
+    padding: 0 12px;
     font-size: 12px;
     font-weight: 600;
-    color: var(--color-texto);
+    line-height: 26px;
+    color: var(--color-oscuro);
     background-color: var(--color-campo);
 }
 
@@ -374,7 +446,7 @@ body {
 }
 
 .tarjeta-tarea .card-title {
-    margin: 22px 0 10px;
+    margin: 24px 0 10px;
     font-size: 18px;
     font-weight: 600;
 }
@@ -382,7 +454,66 @@ body {
 .tarjeta-tarea .card-text {
     margin: 0;
     font-size: 14px;
+    line-height: 20px;
     color: var(--color-texto-suave);
+
+    /* máximo 2 líneas, así el texto nunca choca con el botón de abajo */
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    line-clamp: 2;
+    overflow: hidden;
+}
+
+/* BOTÓN PARA COMPLETAR / DESMARCAR (Sprint 2 · Tarea 4) */
+.btn-toggle-tarea {
+    --bs-btn-color: var(--color-texto);
+    --bs-btn-bg: transparent;
+    --bs-btn-border-color: var(--borde-suave);
+    --bs-btn-hover-color: var(--color-texto);
+    --bs-btn-hover-bg: var(--color-campo);
+    --bs-btn-hover-border-color: rgba(255, 255, 255, 0.6);
+    --bs-btn-active-color: var(--color-texto);
+    --bs-btn-active-bg: var(--borde-campo);
+    --bs-btn-active-border-color: rgba(255, 255, 255, 0.6);
+    --bs-btn-focus-shadow-rgb: 255, 255, 255;
+
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    height: 28px;
+    margin-top: auto;
+    padding: 0 12px;
+    align-self: flex-start;
+    font-size: 12px;
+    font-weight: 600;
+    border-radius: 50px;
+}
+
+/* TAREA COMPLETADA: borde y fondo verdes, nombre tachado y texto más apagado */
+.tarjeta-completada {
+    background-color: rgba(127, 217, 154, 0.1);
+    border-color: rgba(127, 217, 154, 0.5);
+}
+
+.tarjeta-completada .card-title {
+    text-decoration: line-through;
+    text-decoration-thickness: 2px;
+    opacity: 0.65;
+}
+
+.tarjeta-completada .card-text {
+    opacity: 0.6;
+}
+
+.tarjeta-completada .btn-toggle-tarea {
+    --bs-btn-border-color: rgba(127, 217, 154, 0.6);
+    --bs-btn-hover-border-color: var(--color-completada);
+    --bs-btn-active-border-color: var(--color-completada);
+}
+
+.tarjeta-completada .btn-toggle-tarea .bi {
+    color: var(--color-completada);
 }
 
 /* MÚSICA Y CALENDARIO (por ahora solo el título) */
