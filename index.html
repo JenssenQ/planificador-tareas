@@ -130,16 +130,6 @@
             <input type="date" class="form-control" id="fechaEntrega" name="fechaEntrega">
           </div>
 
-          <div class="grupo-campo">
-            <label for="estadoTarea" class="form-label">Estado</label>
-            <select class="form-select" id="estadoTarea" name="estadoTarea">
-              <option value="" selected disabled>Selecciona un estado</option>
-              <option value="pendiente">Pendiente</option>
-              <option value="en-proceso">En proceso</option>
-              <option value="completada">Completada</option>
-            </select>
-          </div>
-
           <!------------------- Alerta de error ----------------------->
           <div class="alert alert-danger alerta-form d-none" id="alertaError" role="alert"></div>
 
@@ -173,7 +163,10 @@
                     </div>
                     <h3 class="card-title">Terminar la landing page</h3>
                     <p class="card-text">Maquetar la sección de inicio con Bootstrap y revisar que se vea bien en celular.</p>
-                    <button type="button" class="btn btn-toggle-tarea"><i class="bi bi-check-circle"></i> Marcar como completada</button>
+                    <div class="acciones-tarjeta">
+                      <button type="button" class="btn btn-empezar-tarea" hidden><i class="bi bi-play-fill"></i> Empezar</button>
+                      <button type="button" class="btn btn-toggle-tarea"><i class="bi bi-check-circle"></i> Marcar como completada</button>
+                    </div>
                   </div>
                 </article>
               </div>
@@ -187,7 +180,10 @@
                     </div>
                     <h3 class="card-title">Estudiar eventos en JavaScript</h3>
                     <p class="card-text">Repasar addEventListener y hacer los ejercicios del laboratorio de eventos.</p>
-                    <button type="button" class="btn btn-toggle-tarea"><i class="bi bi-check-circle"></i> Marcar como completada</button>
+                    <div class="acciones-tarjeta">
+                      <button type="button" class="btn btn-empezar-tarea"><i class="bi bi-play-fill"></i> Empezar</button>
+                      <button type="button" class="btn btn-toggle-tarea"><i class="bi bi-check-circle"></i> Marcar como completada</button>
+                    </div>
                   </div>
                 </article>
               </div>
@@ -201,7 +197,10 @@
                     </div>
                     <h3 class="card-title">Subir avances a GitHub</h3>
                     <p class="card-text">Hacer commit y push del proyecto individual con los avances del Sprint 1.</p>
-                    <button type="button" class="btn btn-toggle-tarea"><i class="bi bi-arrow-counterclockwise"></i> Volver a pendiente</button>
+                    <div class="acciones-tarjeta">
+                      <button type="button" class="btn btn-empezar-tarea" hidden><i class="bi bi-play-fill"></i> Empezar</button>
+                      <button type="button" class="btn btn-toggle-tarea"><i class="bi bi-arrow-counterclockwise"></i> Volver a pendiente</button>
+                    </div>
                   </div>
                 </article>
               </div>
@@ -215,7 +214,10 @@
                     </div>
                     <h3 class="card-title">Armar el tablero en Trello</h3>
                     <p class="card-text">Crear las listas del Sprint 1 y una tarjeta por cada tarea del proyecto.</p>
-                    <button type="button" class="btn btn-toggle-tarea"><i class="bi bi-arrow-counterclockwise"></i> Volver a pendiente</button>
+                    <div class="acciones-tarjeta">
+                      <button type="button" class="btn btn-empezar-tarea" hidden><i class="bi bi-play-fill"></i> Empezar</button>
+                      <button type="button" class="btn btn-toggle-tarea"><i class="bi bi-arrow-counterclockwise"></i> Volver a pendiente</button>
+                    </div>
                   </div>
                 </article>
               </div>
@@ -229,7 +231,10 @@
                     </div>
                     <h3 class="card-title">Repasar la guía de Java</h3>
                     <p class="card-text">Leer la guía del taller y practicar clases, objetos y constructores.</p>
-                    <button type="button" class="btn btn-toggle-tarea"><i class="bi bi-check-circle"></i> Marcar como completada</button>
+                    <div class="acciones-tarjeta">
+                      <button type="button" class="btn btn-empezar-tarea"><i class="bi bi-play-fill"></i> Empezar</button>
+                      <button type="button" class="btn btn-toggle-tarea"><i class="bi bi-check-circle"></i> Marcar como completada</button>
+                    </div>
                   </div>
                 </article>
               </div>

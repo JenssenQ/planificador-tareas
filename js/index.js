@@ -12,7 +12,6 @@ const formTarea = document.querySelector("#formTarea");
 const nombreTarea = document.querySelector("#nombreTarea");
 const descripcionTarea = document.querySelector("#descripcionTarea");
 const fechaEntrega = document.querySelector("#fechaEntrega");
-const estadoTarea = document.querySelector("#estadoTarea");
 
 /* Seleccionamos la alerta de error (en el html empieza oculta con d-none) */
 const alertaError = document.querySelector("#alertaError");
@@ -39,19 +38,14 @@ function validFormFieldInput(data) {
         errores.push("Fecha de entrega");
     }
 
-    /* Estado: tiene que haber una opcion seleccionada */
-    if (data.estado === "") {
-        errores.push("Estado");
-    }
-
     return errores;
 }
 
 /* Funcion para mostrar la alerta con el mensaje segun los errores */
 function mostrarAlerta(errores) {
 
-    /* Si fallaron los 4 campos el formulario esta vacio */
-    if (errores.length === 4) {
+    /* Si fallaron los 3 campos el formulario esta vacio */
+    if (errores.length === 3) {
         alertaError.textContent = "Completa todos los campos para agregar la tarea.";
     } else {
         alertaError.textContent = "Falta completar: " + errores.join(", ") + ".";
@@ -76,15 +70,13 @@ formTarea.addEventListener("submit", function (event) {
     const data = {
         nombre: nombreTarea.value,
         descripcion: descripcionTarea.value,
-        fecha: fechaEntrega.value,
-        estado: estadoTarea.value
+        fecha: fechaEntrega.value
     };
 
     /* Comprobamos en consola que los datos llegan bien */
     console.log("nombre: " + data.nombre);
     console.log("descripcion: " + data.descripcion);
     console.log("fecha: " + data.fecha);
-    console.log("estado: " + data.estado);
 
     /* Validamos los datos */
     const errores = validFormFieldInput(data);
@@ -99,6 +91,21 @@ formTarea.addEventListener("submit", function (event) {
         /* Todo bien, ocultamos la alerta */
         ocultarAlerta();
         console.log("Formulario valido");
+
+        /* Registramos la tarea en el TaskManager (sin espacios de mas en el texto)
+           Toda tarea nueva empieza como PORHACER (pendiente) */
+        taskManager.addTask(
+            data.nombre.trim(),
+            data.descripcion.trim(),
+            data.fecha,
+            "PORHACER"
+        );
+
+        /* Comprobamos en consola que la tarea quedo guardada */
+        console.log(taskManager.tasks);
+
+        /* Dejamos el formulario limpio para una nueva tarea */
+        formTarea.reset();
     }
 });
 
@@ -106,7 +113,8 @@ formTarea.addEventListener("submit", function (event) {
 formTarea.addEventListener("reset", ocultarAlerta);
 
 
-/* SPRINT 2 · TAREA 4 (PARTE 2): MARCAR Y DESMARCAR UNA TAREA COMO COMPLETADA */
+/* SPRINT 2 · TAREA 4 (PARTE 2): MARCAR Y DESMARCAR UNA TAREA COMO COMPLETADA
+   Tambien el boton Empezar, que pasa una tarea de Pendiente a En proceso */
 
 /* Seleccionamos la lista donde estan las tarjetas */
 const listaTareas = document.querySelector("#listaTareas");
@@ -118,6 +126,7 @@ function alternarCompletada(tarjeta) {
     /* Buscamos el badge de estado y el boton dentro de la tarjeta */
     const badge = tarjeta.querySelector(".estado-tarea");
     const boton = tarjeta.querySelector(".btn-toggle-tarea");
+    const botonEmpezar = tarjeta.querySelector(".btn-empezar-tarea");
 
     /* toggle agrega la clase si no la tiene y la quita si ya la tiene
        Devuelve true cuando la tarjeta quedo completada */
@@ -133,25 +142,47 @@ function alternarCompletada(tarjeta) {
         badge.textContent = "Completada";
         boton.innerHTML = '<i class="bi bi-arrow-counterclockwise"></i> Volver a pendiente';
 
+        /* Una tarea completada ya no se puede empezar */
+        botonEmpezar.hidden = true;
+
     } else {
 
         /* Volvio a pendiente: badge naranja y el boton ofrece completarla */
         badge.classList.add("estado-pendiente");
         badge.textContent = "Pendiente";
         boton.innerHTML = '<i class="bi bi-check-circle"></i> Marcar como completada';
+
+        /* Como esta pendiente, otra vez se puede empezar */
+        botonEmpezar.hidden = false;
     }
 }
 
+/* Funcion que pasa una tarjeta de Pendiente a En proceso */
+function empezarTarea(tarjeta) {
+
+    const badge = tarjeta.querySelector(".estado-tarea");
+    const botonEmpezar = tarjeta.querySelector(".btn-empezar-tarea");
+
+    /* Badge azul con el texto En proceso */
+    badge.classList.remove("estado-pendiente", "estado-en-proceso", "estado-completada");
+    badge.classList.add("estado-en-proceso");
+    badge.textContent = "En proceso";
+
+    /* Ya empezo, entonces escondemos el boton Empezar
+       (el boton de completar sigue ahi para cuando termine) */
+    botonEmpezar.hidden = true;
+}
+
 /* Escuchamos los clics en toda la lista (asi tambien funciona con tarjetas
-   que se agreguen despues) y miramos si el clic fue en un boton de completar */
+   que se agreguen despues) y miramos si el clic fue en el boton de empezar o en el de completar */
 listaTareas.addEventListener("click", function (event) {
 
-    const boton = event.target.closest(".btn-toggle-tarea");
+    const botonEmpezar = event.target.closest(".btn-empezar-tarea");
+    const botonCompletar = event.target.closest(".btn-toggle-tarea");
 
-    /* Si el clic no fue en el boton no hacemos nada */
-    if (boton === null) {
-        return;
+    if (botonEmpezar !== null) {
+        empezarTarea(botonEmpezar.closest(".tarjeta-tarea"));
+    } else if (botonCompletar !== null) {
+        alternarCompletada(botonCompletar.closest(".tarjeta-tarea"));
     }
-
-    alternarCompletada(boton.closest(".tarjeta-tarea"));
 });

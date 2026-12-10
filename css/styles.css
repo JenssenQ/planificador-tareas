@@ -204,8 +204,10 @@ body {
     margin-bottom: 26px;
 }
 
+/* sin el select el espacio sobrante se lo lleva la descripción (más grande, más cómoda de escribir)
+   y las separaciones se mantienen cortas, así el panel conserva su tamaño y los botones siguen abajo */
 .grupo-campo + .grupo-campo {
-    margin-top: 40px;
+    margin-top: 24px;
 }
 
 .panel-formulario .form-label {
@@ -216,8 +218,7 @@ body {
     line-height: 20px;
 }
 
-.panel-formulario .form-control,
-.panel-formulario .form-select {
+.panel-formulario .form-control {
     height: 44px;
     padding: 0 15px;
     font-size: 15px;
@@ -230,13 +231,12 @@ body {
 }
 
 .panel-formulario textarea.form-control {
-    height: 104px;
+    height: 236px;
     padding-top: 11px;
     resize: none;
 }
 
-.panel-formulario .form-control:focus,
-.panel-formulario .form-select:focus {
+.panel-formulario .form-control:focus {
     color: var(--color-texto);
     background-color: var(--color-campo);
     border-color: var(--color-acento);
@@ -246,22 +246,6 @@ body {
 .panel-formulario ::placeholder {
     color: var(--color-texto);
     opacity: 0.6;
-}
-
-/* flecha blanca del select y opciones oscuras */
-.panel-formulario .form-select {
-    background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3e%3cpath fill='none' stroke='%23ffffff' stroke-linecap='round' stroke-linejoin='round' stroke-width='2' d='m2 5 6 6 6-6'/%3e%3c/svg%3e");
-    background-position: right 15px center;
-}
-
-/* mientras no hay estado elegido se ve como el placeholder */
-.panel-formulario .form-select:has(option[value=""]:checked) {
-    color: rgba(255, 255, 255, 0.6);
-}
-
-.panel-formulario .form-select option {
-    color: var(--color-texto);
-    background-color: var(--color-oscuro);
 }
 
 /* ALERTA DE ERROR (queda en el espacio libre, arriba de los botones) */
@@ -482,12 +466,40 @@ body {
     align-items: center;
     gap: 6px;
     height: 28px;
-    margin-top: auto;
     padding: 0 12px;
-    align-self: flex-start;
     font-size: 12px;
     font-weight: 600;
     border-radius: 50px;
+}
+
+/* BOTÓN EMPEZAR (pasa la tarea de Pendiente a En proceso) */
+.btn-empezar-tarea {
+    --bs-btn-color: var(--color-oscuro);
+    --bs-btn-bg: var(--color-acento);
+    --bs-btn-border-color: var(--color-acento);
+    --bs-btn-hover-color: var(--color-oscuro);
+    --bs-btn-hover-bg: #ffe27a;
+    --bs-btn-hover-border-color: #ffe27a;
+    --bs-btn-active-color: var(--color-oscuro);
+    --bs-btn-active-bg: #f2c928;
+    --bs-btn-active-border-color: #f2c928;
+    --bs-btn-focus-shadow-rgb: 255, 216, 77;
+
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    height: 28px;
+    padding: 0 12px 0 8px;
+    font-size: 12px;
+    font-weight: 600;
+    border-radius: 50px;
+}
+
+/* fila de botones abajo de la tarjeta */
+.acciones-tarjeta {
+    display: flex;
+    gap: 8px;
+    margin-top: auto;
 }
 
 /* TAREA COMPLETADA: borde y fondo verdes, nombre tachado y texto más apagado */
