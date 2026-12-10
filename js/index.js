@@ -1,9 +1,15 @@
-/* SPRINT 2 · TAREA 4 (PARTE 1): PROBAMOS LA CLASE TASKMANAGER */
+/* SPRINT 2 · TAREA 4 (PARTE 1): CREAMOS EL TASKMANAGER */
 
-/* Creamos una instancia de TaskManager (la clase esta en taskManager.js)
-   y mostramos su propiedad tasks en la consola, deberia salir un array vacio [] */
+/* Creamos una instancia de TaskManager (la clase esta en taskManager.js) */
 const taskManager = new TaskManager();
+
+/* SPRINT 2 · TAREA 6: RECUPERAMOS LAS TAREAS GUARDADAS EN LOCALSTORAGE
+   Si es la primera vez que se abre la aplicacion no hay nada guardado y la lista empieza vacia */
+taskManager.load();
+
+/* Mostramos las tareas en consola y las dibujamos en la lista */
 console.log(taskManager.tasks);
+taskManager.render();
 
 /* SPRINT 1 · TAREA 3: VALIDACION DEL FORMULARIO */
 
@@ -15,6 +21,9 @@ const fechaEntrega = document.querySelector("#fechaEntrega");
 
 /* Seleccionamos la alerta de error (en el html empieza oculta con d-none) */
 const alertaError = document.querySelector("#alertaError");
+
+/* Seleccionamos la lista donde estan las tarjetas */
+const listaTareas = document.querySelector("#listaTareas");
 
 /* Funcion que revisa los datos del formulario
    Devuelve una lista con los campos que fallaron, si la lista esta vacia todo es valido */
@@ -104,6 +113,13 @@ formTarea.addEventListener("submit", function (event) {
         /* Comprobamos en consola que la tarea quedo guardada */
         console.log(taskManager.tasks);
 
+        /* Guardamos en localStorage y volvemos a dibujar la lista con la tarea nueva */
+        taskManager.save();
+        taskManager.render();
+
+        /* La tarea nueva queda al final de la lista, nos aseguramos de que se vea */
+        listaTareas.lastElementChild.scrollIntoView({ behavior: "smooth", block: "nearest" });
+
         /* Dejamos el formulario limpio para una nueva tarea */
         formTarea.reset();
     }
@@ -113,76 +129,52 @@ formTarea.addEventListener("submit", function (event) {
 formTarea.addEventListener("reset", ocultarAlerta);
 
 
-/* SPRINT 2 · TAREA 4 (PARTE 2): MARCAR Y DESMARCAR UNA TAREA COMO COMPLETADA
-   Tambien el boton Empezar, que pasa una tarea de Pendiente a En proceso */
+/* SPRINT 2 · TAREAS 4 Y 6: BOTONES DE LAS TARJETAS (EMPEZAR, COMPLETAR Y ELIMINAR) */
 
-/* Seleccionamos la lista donde estan las tarjetas */
-const listaTareas = document.querySelector("#listaTareas");
-
-/* Funcion que cambia una tarjeta entre Pendiente y Completada (como un interruptor)
-   Recibe la tarjeta completa y solo toca su apariencia, sin recargar la pagina */
-function alternarCompletada(tarjeta) {
-
-    /* Buscamos el badge de estado y el boton dentro de la tarjeta */
-    const badge = tarjeta.querySelector(".estado-tarea");
-    const boton = tarjeta.querySelector(".btn-toggle-tarea");
-    const botonEmpezar = tarjeta.querySelector(".btn-empezar-tarea");
-
-    /* toggle agrega la clase si no la tiene y la quita si ya la tiene
-       Devuelve true cuando la tarjeta quedo completada */
-    const completada = tarjeta.classList.toggle("tarjeta-completada");
-
-    /* Quitamos el color de estado que tenia el badge */
-    badge.classList.remove("estado-pendiente", "estado-en-proceso", "estado-completada");
-
-    if (completada) {
-
-        /* Quedo completada: badge verde y el boton ofrece volver atras */
-        badge.classList.add("estado-completada");
-        badge.textContent = "Completada";
-        boton.innerHTML = '<i class="bi bi-arrow-counterclockwise"></i> Volver a pendiente';
-
-        /* Una tarea completada ya no se puede empezar */
-        botonEmpezar.hidden = true;
-
-    } else {
-
-        /* Volvio a pendiente: badge naranja y el boton ofrece completarla */
-        badge.classList.add("estado-pendiente");
-        badge.textContent = "Pendiente";
-        boton.innerHTML = '<i class="bi bi-check-circle"></i> Marcar como completada';
-
-        /* Como esta pendiente, otra vez se puede empezar */
-        botonEmpezar.hidden = false;
-    }
-}
-
-/* Funcion que pasa una tarjeta de Pendiente a En proceso */
-function empezarTarea(tarjeta) {
-
-    const badge = tarjeta.querySelector(".estado-tarea");
-    const botonEmpezar = tarjeta.querySelector(".btn-empezar-tarea");
-
-    /* Badge azul con el texto En proceso */
-    badge.classList.remove("estado-pendiente", "estado-en-proceso", "estado-completada");
-    badge.classList.add("estado-en-proceso");
-    badge.textContent = "En proceso";
-
-    /* Ya empezo, entonces escondemos el boton Empezar
-       (el boton de completar sigue ahi para cuando termine) */
-    botonEmpezar.hidden = true;
-}
-
-/* Escuchamos los clics en toda la lista (asi tambien funciona con tarjetas
-   que se agreguen despues) y miramos si el clic fue en el boton de empezar o en el de completar */
+/* Escuchamos los clics en toda la lista (asi tambien funciona con las tarjetas que
+   se dibujan de nuevo) y miramos en cual boton se hizo clic
+   Cada accion cambia el TaskManager, lo guarda en localStorage y dibuja la lista otra vez */
 listaTareas.addEventListener("click", function (event) {
 
-    const botonEmpezar = event.target.closest(".btn-empezar-tarea");
-    const botonCompletar = event.target.closest(".btn-toggle-tarea");
+    /* Boton Empezar: la tarea pasa a En proceso */
+    if (event.target.closest(".btn-empezar-tarea")) {
 
-    if (botonEmpezar !== null) {
-        empezarTarea(botonEmpezar.closest(".tarjeta-tarea"));
-    } else if (botonCompletar !== null) {
-        alternarCompletada(botonCompletar.closest(".tarjeta-tarea"));
+        const parentTask = event.target.closest(".tarjeta-tarea");
+        const taskId = Number(parentTask.dataset.taskId);
+
+        taskManager.updateTaskStatus(taskId, "ENPROCESO");
+        taskManager.save();
+        taskManager.render();
+    }
+
+    /* Boton Completar / Volver a pendiente: funciona como un interruptor */
+    if (event.target.closest(".btn-toggle-tarea")) {
+
+        const parentTask = event.target.closest(".tarjeta-tarea");
+        const taskId = Number(parentTask.dataset.taskId);
+
+        if (parentTask.classList.contains("tarjeta-completada")) {
+            taskManager.updateTaskStatus(taskId, "PORHACER");
+        } else {
+            taskManager.updateTaskStatus(taskId, "COMPLETADA");
+        }
+
+        taskManager.save();
+        taskManager.render();
+    }
+
+    /* Boton Eliminar (SPRINT 2 · TAREA 6) */
+    if (event.target.closest(".delete-button")) {
+
+        /* La tarjeta es el elemento que tiene el data-task-id
+           closest sube desde el boton hasta encontrarla, aunque haya mas niveles en medio */
+        const parentTask = event.target.closest(".tarjeta-tarea");
+
+        /* El data-task-id llega como texto, lo pasamos a numero para compararlo con task.id */
+        const taskId = Number(parentTask.dataset.taskId);
+
+        taskManager.deleteTask(taskId);
+        taskManager.save();
+        taskManager.render();
     }
 });

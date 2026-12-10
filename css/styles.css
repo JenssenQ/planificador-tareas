@@ -433,6 +433,11 @@ body {
     margin: 24px 0 10px;
     font-size: 18px;
     font-weight: 600;
+
+    /* un nombre largo se corta con puntos suspensivos y no deforma la tarjeta */
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
 }
 
 .tarjeta-tarea .card-text {
@@ -495,11 +500,43 @@ body {
     border-radius: 50px;
 }
 
+/* BOTÓN ELIMINAR (Sprint 2 · Tarea 6), rojo suave y a la derecha de la fila */
+.btn-eliminar-tarea {
+    --bs-btn-color: #ff9b9b;
+    --bs-btn-bg: transparent;
+    --bs-btn-border-color: rgba(255, 107, 107, 0.5);
+    --bs-btn-hover-color: #ffffff;
+    --bs-btn-hover-bg: rgba(255, 107, 107, 0.25);
+    --bs-btn-hover-border-color: rgba(255, 107, 107, 0.8);
+    --bs-btn-active-color: #ffffff;
+    --bs-btn-active-bg: rgba(255, 107, 107, 0.35);
+    --bs-btn-active-border-color: rgba(255, 107, 107, 0.8);
+    --bs-btn-focus-shadow-rgb: 255, 107, 107;
+
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    height: 28px;
+    margin-left: auto;
+    padding: 0 12px;
+    font-size: 12px;
+    font-weight: 600;
+    border-radius: 50px;
+}
+
 /* fila de botones abajo de la tarjeta */
 .acciones-tarjeta {
     display: flex;
     gap: 8px;
     margin-top: auto;
+}
+
+/* mensaje cuando no hay tareas */
+.lista-vacia {
+    margin: 48px 0 0;
+    font-size: 15px;
+    text-align: center;
+    color: var(--color-texto-suave);
 }
 
 /* TAREA COMPLETADA: borde y fondo verdes, nombre tachado y texto más apagado */

@@ -15,7 +15,7 @@ Aplicación web para organizar y dar seguimiento a tareas personales. Es el proy
 - HTML5
 - CSS3
 - Bootstrap 5
-- JavaScript
+- JavaScript (clases, arrays, eventos y localStorage)
 
 ## Estructura del proyecto
 
@@ -32,6 +32,13 @@ planificador-tareas/
 └── README.md
 ```
 
+## Cómo funciona
+
+- Las tareas las administra la clase `TaskManager` (`js/taskManager.js`): agregar, eliminar, cambiar de estado, dibujar la lista y guardar.
+- Una tarea nueva empieza como **Pendiente**; con **Empezar** pasa a **En proceso** y con **Completar** a **Completada**.
+- **Eliminar** quita la tarjeta de la lista y del almacenamiento.
+- Todo se guarda en el `localStorage` del navegador, por eso las tareas siguen ahí al recargar la página.
+
 ## Metodología
 
 El trabajo se organiza con Scrum en un tablero de Trello. Cada sprint tiene un objetivo claro, y el progreso se registra con commits pequeños y frecuentes.
@@ -43,4 +50,8 @@ El trabajo se organiza con Scrum en un tablero de Trello. Cada sprint tiene un o
   - [x] Tarea 1: wireframe con Bootstrap
   - [x] Tarea 2: tarjeta de tarea y lista de tareas
   - [x] Tarea 3: validación del formulario, README y GitHub Pages
-- [ ] **Sprint 2 en adelante:** funcionalidades dinámicas, consumo de APIs, backend e integración.
+- [x] **Sprint 2:** gestión de tareas con JavaScript.
+  - [x] Tarea 4: clase `TaskManager` y botón para completar tareas
+  - [x] Tarea 5: agregar tareas desde el formulario con `addTask()`
+  - [x] Tarea 6: eliminar tareas y conservarlas con localStorage
+- [ ] **Sprint 3 en adelante:** consumo de APIs, backend e integración.
