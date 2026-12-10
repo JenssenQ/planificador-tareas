@@ -1,10 +1,10 @@
-/* SPRINT 2 · TAREAS 4, 5 y 6: CLASE TASKMANAGER */
+/* SPRINT 2 y 3 · TAREAS 4, 5, 6 y 7: CLASE TASKMANAGER */
 
 /* Para cada estado guardado en la tarea: el texto del badge y su clase de color */
 const ESTADOS = {
     PORHACER: { texto: "Pendiente", clase: "estado-pendiente" },
     ENPROCESO: { texto: "En proceso", clase: "estado-en-proceso" },
-    COMPLETADA: { texto: "Completada", clase: "estado-completada" }
+    DONE: { texto: "Completada", clase: "estado-completada" }
 };
 
 /* Nombres cortos de los meses para mostrar la fecha de entrega */
@@ -40,11 +40,11 @@ function formatDate(fecha) {
 }
 
 /* Devuelve el HTML de la tarjeta de una tarea
-   El article lleva data-task-id para saber de que tarea es cada boton */
-function createTaskHtml(task) {
+   El article lleva data-task-id (el id de la tarea) para saber de que tarea es cada boton */
+function createTaskHtml(id, name, description, dueDate, status) {
 
-    const estado = ESTADOS[task.status] || ESTADOS.PORHACER;
-    const completada = task.status === "COMPLETADA";
+    const estado = ESTADOS[status] || ESTADOS.PORHACER;
+    const completada = status === "DONE";
 
     /* Si esta completada el boton ofrece volver atras, si no, ofrece completarla */
     const botonCompletar = completada
@@ -52,21 +52,21 @@ function createTaskHtml(task) {
         : '<i class="bi bi-check-circle"></i> Completar';
 
     /* Solo una tarea pendiente se puede empezar */
-    const ocultarEmpezar = task.status === "PORHACER" ? "" : " hidden";
+    const ocultarEmpezar = status === "PORHACER" ? "" : " hidden";
 
     return `
         <div class="col">
-          <article class="card tarjeta-tarea${completada ? " tarjeta-completada" : ""}" data-task-id="${task.id}">
+          <article class="card tarjeta-tarea${completada ? " tarjeta-completada" : ""}" data-task-id="${id}">
             <div class="card-body">
               <div class="encabezado-tarjeta">
                 <span class="badge rounded-pill estado-tarea ${estado.clase}">${estado.texto}</span>
-                <small class="fecha-tarea">Entrega: ${formatDate(task.dueDate)}</small>
+                <small class="fecha-tarea">Entrega: ${formatDate(dueDate)}</small>
               </div>
-              <h3 class="card-title">${escapeHtml(task.name)}</h3>
-              <p class="card-text">${escapeHtml(task.description)}</p>
+              <h3 class="card-title">${escapeHtml(name)}</h3>
+              <p class="card-text">${escapeHtml(description)}</p>
               <div class="acciones-tarjeta">
                 <button type="button" class="btn btn-empezar-tarea"${ocultarEmpezar}><i class="bi bi-play-fill"></i> Empezar</button>
-                <button type="button" class="btn btn-toggle-tarea">${botonCompletar}</button>
+                <button type="button" class="done-button btn btn-toggle-tarea">${botonCompletar}</button>
                 <button type="button" class="delete-button btn btn-eliminar-tarea"><i class="bi bi-trash3"></i> Eliminar</button>
               </div>
             </div>
@@ -122,14 +122,18 @@ class TaskManager {
         this.tasks = newTasks;
     }
 
-    /* Cambia el estado de una tarea (PORHACER, ENPROCESO o COMPLETADA) */
-    updateTaskStatus(taskId, status) {
+    /* Busca una tarea por su id y la devuelve (si no existe devuelve undefined) */
+    getTaskById(taskId) {
+
+        let foundTask;
 
         for (let task of this.tasks) {
             if (task.id === taskId) {
-                task.status = status;
+                foundTask = task;
             }
         }
+
+        return foundTask;
     }
 
     /* Dibuja en la lista las tarjetas de todas las tareas que hay en this.tasks */
@@ -146,7 +150,7 @@ class TaskManager {
         let html = "";
 
         for (let task of this.tasks) {
-            html += createTaskHtml(task);
+            html += createTaskHtml(task.id, task.name, task.description, task.dueDate, task.status);
         }
 
         lista.innerHTML = html;
@@ -180,6 +184,14 @@ class TaskManager {
             }
 
             this.tasks = tareas;
+
+            /* Las tareas guardadas antes de la Tarea 7 usaban COMPLETADA, ahora el estado se llama DONE */
+            for (let task of this.tasks) {
+                if (task.status === "COMPLETADA") {
+                    task.status = "DONE";
+                }
+            }
+
             this.currentId = Number(localStorage.getItem("currentId")) || 0;
 
             /* El contador nunca puede quedar por debajo del id mas alto, asi no se repite ninguno */

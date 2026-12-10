@@ -129,10 +129,10 @@ formTarea.addEventListener("submit", function (event) {
 formTarea.addEventListener("reset", ocultarAlerta);
 
 
-/* SPRINT 2 · TAREAS 4 Y 6: BOTONES DE LAS TARJETAS (EMPEZAR, COMPLETAR Y ELIMINAR) */
+/* SPRINT 2 Y 3 · TAREAS 4, 6 Y 7: BOTONES DE LAS TARJETAS (EMPEZAR, MARK AS DONE Y ELIMINAR) */
 
-/* Escuchamos los clics en toda la lista (asi tambien funciona con las tarjetas que
-   se dibujan de nuevo) y miramos en cual boton se hizo clic
+/* Un solo EventListener para toda la lista (asi tambien funciona con las tarjetas que
+   se dibujan de nuevo): miramos con event.target en cual boton se hizo clic
    Cada accion cambia el TaskManager, lo guarda en localStorage y dibuja la lista otra vez */
 listaTareas.addEventListener("click", function (event) {
 
@@ -142,21 +142,31 @@ listaTareas.addEventListener("click", function (event) {
         const parentTask = event.target.closest(".tarjeta-tarea");
         const taskId = Number(parentTask.dataset.taskId);
 
-        taskManager.updateTaskStatus(taskId, "ENPROCESO");
+        const task = taskManager.getTaskById(taskId);
+        task.status = "ENPROCESO";
+
         taskManager.save();
         taskManager.render();
     }
 
-    /* Boton Completar / Volver a pendiente: funciona como un interruptor */
-    if (event.target.closest(".btn-toggle-tarea")) {
+    /* Boton Mark As Done (SPRINT 3 · TAREA 7): marca la tarea como DONE
+       Si ya estaba en DONE, el mismo boton la devuelve a pendiente (como un interruptor) */
+    if (event.target.closest(".done-button")) {
 
+        /* La tarjeta es el elemento que tiene el data-task-id
+           closest sube desde el boton hasta encontrarla */
         const parentTask = event.target.closest(".tarjeta-tarea");
+
+        /* El data-task-id llega como texto, lo pasamos a numero porque los id de las tareas son numeros */
         const taskId = Number(parentTask.dataset.taskId);
 
-        if (parentTask.classList.contains("tarjeta-completada")) {
-            taskManager.updateTaskStatus(taskId, "PORHACER");
+        /* Recuperamos del TaskManager la tarea exacta sobre la que se hizo clic */
+        const task = taskManager.getTaskById(taskId);
+
+        if (task.status === "DONE") {
+            task.status = "PORHACER";
         } else {
-            taskManager.updateTaskStatus(taskId, "COMPLETADA");
+            task.status = "DONE";
         }
 
         taskManager.save();
@@ -166,11 +176,7 @@ listaTareas.addEventListener("click", function (event) {
     /* Boton Eliminar (SPRINT 2 · TAREA 6) */
     if (event.target.closest(".delete-button")) {
 
-        /* La tarjeta es el elemento que tiene el data-task-id
-           closest sube desde el boton hasta encontrarla, aunque haya mas niveles en medio */
         const parentTask = event.target.closest(".tarjeta-tarea");
-
-        /* El data-task-id llega como texto, lo pasamos a numero para compararlo con task.id */
         const taskId = Number(parentTask.dataset.taskId);
 
         taskManager.deleteTask(taskId);
