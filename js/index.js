@@ -3,7 +3,8 @@
 /* Creamos una instancia de TaskManager (la clase esta en taskManager.js) */
 const taskManager = new TaskManager();
 
-/* SPRINT 2 · TAREA 6: RECUPERAMOS LAS TAREAS GUARDADAS EN LOCALSTORAGE
+/* SPRINT 3 · TAREA 8: RECUPERAMOS LAS TAREAS Y EL currentId GUARDADOS EN LOCALSTORAGE
+   load() va antes de render() para que la lista muestre lo persistido
    Si es la primera vez que se abre la aplicacion no hay nada guardado y la lista empieza vacia */
 taskManager.load();
 

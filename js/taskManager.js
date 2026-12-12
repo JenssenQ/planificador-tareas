@@ -1,4 +1,4 @@
-/* SPRINT 2 y 3 · TAREAS 4, 5, 6 y 7: CLASE TASKMANAGER */
+/* SPRINT 2 y 3 · TAREAS 4, 5, 6, 7 y 8: CLASE TASKMANAGER */
 
 /* Para cada estado guardado en la tarea: el texto del badge y su clase de color */
 const ESTADOS = {
@@ -156,27 +156,34 @@ class TaskManager {
         lista.innerHTML = html;
     }
 
-    /* Guarda las tareas y el contador en localStorage (solo guarda texto, por eso JSON.stringify) */
+    /* SPRINT 3 · TAREA 8 (PASO 1): guarda las tareas y el contador en localStorage
+       localStorage solo guarda texto (String), por eso las tareas pasan por JSON.stringify
+       y el currentId se convierte a String */
     save() {
         try {
-            localStorage.setItem("tasks", JSON.stringify(this.tasks));
-            localStorage.setItem("currentId", String(this.currentId));
+            const tasksJson = JSON.stringify(this.tasks);
+            localStorage.setItem("tasks", tasksJson);
+
+            const currentId = String(this.currentId);
+            localStorage.setItem("currentId", currentId);
         } catch (error) {
             console.log("No se pudo guardar en localStorage: " + error.message);
         }
     }
 
-    /* Recupera lo guardado en localStorage
+    /* SPRINT 3 · TAREA 8 (PASO 2): recupera lo guardado en localStorage
        Devuelve true si habia tareas guardadas y false si es la primera vez */
     load() {
         try {
-            const tareasGuardadas = localStorage.getItem("tasks");
+            const tasksJson = localStorage.getItem("tasks");
 
-            if (tareasGuardadas === null) {
+            /* Si no hay tareas guardadas (primera vez) no hay nada que cargar */
+            if (!tasksJson) {
                 return false;
             }
 
-            const tareas = JSON.parse(tareasGuardadas);
+            /* JSON.parse convierte el texto otra vez en un arreglo de tareas */
+            const tareas = JSON.parse(tasksJson);
 
             /* Si lo guardado no es una lista de tareas lo ignoramos */
             if (!Array.isArray(tareas)) {
@@ -192,7 +199,12 @@ class TaskManager {
                 }
             }
 
-            this.currentId = Number(localStorage.getItem("currentId")) || 0;
+            /* El currentId se guardo como texto, lo volvemos a convertir en numero */
+            const currentId = localStorage.getItem("currentId");
+
+            if (currentId) {
+                this.currentId = Number(currentId) || 0;
+            }
 
             /* El contador nunca puede quedar por debajo del id mas alto, asi no se repite ninguno */
             for (let task of this.tasks) {

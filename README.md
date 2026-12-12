@@ -54,7 +54,7 @@ El trabajo se organiza con Scrum en un tablero de Trello. Cada sprint tiene un o
   - [x] Tarea 4: clase `TaskManager` y botón para completar tareas
   - [x] Tarea 5: agregar tareas desde el formulario con `addTask()`
   - [x] Tarea 6: eliminar tareas y conservarlas con localStorage
-- [ ] **Sprint 3:** actualizar tareas y persistencia.
+- [x] **Sprint 3:** actualizar tareas y persistencia.
   - [x] Tarea 7: marcar una tarea como hecha (`DONE`) con `getTaskById()`
-  - [ ] Tarea 8: persistir las tareas en localStorage
+  - [x] Tarea 8: persistir las tareas y el `currentId` en localStorage con `save()` y `load()`
 - [ ] **Sprint 4 en adelante:** consumo de APIs, backend e integración.
