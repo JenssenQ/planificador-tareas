@@ -29,7 +29,6 @@ planificador-tareas/
 │   ├── index.js
 │   ├── musica.js
 │   ├── taskManager.js
-│   ├── trabajando.js
 │   └── zoom.js
 ├── img/
 │   ├── backgroundOrganizadorTareas.jpg
@@ -39,13 +38,20 @@ planificador-tareas/
 
 ## Cómo funciona
 
-- Las tareas las administra la clase `TaskManager` (`js/taskManager.js`): agregar, eliminar, cambiar de estado, dibujar la lista y guardar.
+- Las tareas las administra la clase `TaskManager` (`js/taskManager.js`): agregar, eliminar, cambiar de estado, dibujar la lista y el panel Trabajando, y guardar. Ese archivo también tiene las utilidades compartidas (`escapeHtml`, `formatDate`, `fechaClave`). `js/index.js` conecta el formulario, los botones y los filtros con el `TaskManager` y vuelve a dibujar todo cada vez que cambia algo.
 - Una tarea nueva empieza como **Pendiente**; con **Empezar** pasa a **En proceso** y con **Completar** a **Completada**.
 - **Eliminar** quita la tarjeta de la lista y del almacenamiento.
+- Los botones **Todas, Pendiente, En proceso y Completada** filtran la lista por estado (el filtro no se guarda: al recargar vuelve a Todas). Al agregar una tarea nueva se vuelve a Todas para que se vea.
 - El calendario de **Home** (`js/calendario.js`) muestra el mes, se cambia con las flechas, el botón **Hoy** vuelve al mes actual y marca con un punto los días con tareas (naranja, como la etiqueta Pendiente, si falta alguna; verde si todas están completadas).
-- El panel **Trabajando** de **Home** (`js/trabajando.js`) muestra la tarea que está En proceso (la primera de la lista si hay varias). **Finalizar tarea** la pasa a Completada y el panel pasa a la siguiente en proceso. Si no hay ninguna, invita a empezar una (si hay pendientes) o dice que estás al día.
+- El panel **Trabajando** de **Home** (método `renderWorking()` de `TaskManager`) muestra la tarea que está En proceso (la primera de la lista si hay varias). **Finalizar tarea** la pasa a Completada y el panel pasa a la siguiente en proceso. Si no hay ninguna, invita a empezar una (si hay pendientes) o dice que estás al día.
 - El reproductor de **Home** (`js/musica.js`) usa la API de reproductor de YouTube con controles propios: pausa/play, barra de duración con tiempo y volumen (se recuerda). La música empieza sola al entrar; si el navegador no deja iniciar con sonido, empieza en silencio y el sonido se activa con el primer clic. Una línea de estado (Cargando, Sonando ahora, En pausa) con un ecualizador animado muestra qué pasa, el volumen sube con un fundido suave y los errores se muestran con el estilo de las alertas. El video se cambia en `VIDEO_YOUTUBE`. YouTube no reproduce desde un archivo local, hay que abrir el proyecto con Live Server o desde GitHub Pages.
-- Todo se guarda en el `localStorage` del navegador, por eso las tareas siguen ahí al recargar la página.
+- Todo se guarda en el `localStorage` del navegador, por eso las tareas siguen ahí al recargar la página. Al cargar se descartan las entradas guardadas que no sean tareas válidas.
+
+## Pendiente
+
+- **Editar tareas:** todavía no existe (el ciclo actual es crear, ver, empezar, completar y eliminar).
+- **Frase motivacional** de Home: por ahora es un texto fijo de ejemplo.
+- Funcionalidades de los siguientes sprints (consumo de APIs, backend e integración).
 
 ## Metodología
 

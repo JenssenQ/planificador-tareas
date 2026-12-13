@@ -6,29 +6,23 @@
   <meta name="description" content="Planificador de Tareas: organiza y da seguimiento a tus tareas.">
   <title>Planificador de Tareas</title>
 
-  <!-- Bootstrap 5 (CDN) -->
   <link
     href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
     rel="stylesheet"
     integrity="sha384-QWTKZyjpPEjISv5WaRU9OFeRpok6YctnYmDr5pNlyT2bRjXh0JMhjY6hW+ALEwIH"
     crossorigin="anonymous">
-  <!-- Bootstrap Icons y fuente Inter -->
   <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.13.2/font/bootstrap-icons.min.css" rel="stylesheet">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 
-  <!-- Estilos propios -->
   <link rel="stylesheet" href="css/styles.css">
-  <!-- Detecta el zoom del navegador (va sin defer para que la ventana salga ya con la escala correcta) -->
   <script src="js/zoom.js"></script>
 </head>
 <body>
-  <!------------------- Ventana del organizador ----------------------->
   <div class="escenario">
     <div class="ventana">
 
-      <!------------------- Navbar ----------------------->
       <header class="barra-nav">
         <a class="logo" href="index.html" aria-label="Inicio - Firma de Jenssen Quintero">
           <img src="img/firma.png" alt="Firma de Jenssen Quintero">
@@ -45,19 +39,20 @@
           </li>
         </ul>
 
-        <button class="btn-perfil" type="button" aria-label="Perfil">
-          <i class="bi bi-person"></i>
-        </button>
+        <div class="tematica">
+          <i class="bi bi-tree-fill" aria-hidden="true"></i>
+          <div class="tematica-texto">
+            <span class="tematica-etiqueta">Temática</span>
+            <span class="tematica-nombre">Bosque en calma</span>
+          </div>
+        </div>
       </header>
 
-      <!------------------- Contenido (cambia con el navbar) ----------------------->
       <main class="tab-content contenido">
 
-        <!------------------- Sección Home ----------------------->
         <section class="tab-pane fade show active vista" id="vistaHome" role="tabpanel" aria-labelledby="tabHome" tabindex="0">
 
           <div class="columna columna-izq">
-            <!------------------- Música ----------------------->
             <article class="panel panel-musica" id="panelMusica" aria-label="Reproductor de música">
               <div class="musica-cabecera">
                 <h2 class="titulo-panel">Música</h2>
@@ -68,7 +63,6 @@
               </div>
 
               <div class="musica-info" id="infoMusica">
-                <!-- Estado: Cargando, Sonando ahora, En pausa... (el ecualizador solo se mueve mientras suena) -->
                 <div class="musica-estado" aria-live="polite">
                   <span class="ecualizador" aria-hidden="true"><span></span><span></span><span></span><span></span></span>
                   <span id="textoEstado">Cargando</span>
@@ -88,7 +82,6 @@
               </div>
             </article>
 
-            <!------------------- Calendario ----------------------->
             <article class="panel panel-calendario" aria-label="Calendario">
               <div class="calendario-cabecera">
                 <h2 class="titulo-panel" id="tituloCalendario">Calendario</h2>
@@ -101,31 +94,25 @@
               <div class="calendario-semana" aria-hidden="true">
                 <span>L</span><span>M</span><span>M</span><span>J</span><span>V</span><span>S</span><span>D</span>
               </div>
-              <!-- Los días los dibuja renderCalendario() desde js/calendario.js -->
               <div class="calendario-dias" id="diasCalendario"></div>
             </article>
           </div>
 
           <div class="columna columna-der">
-            <!------------------- Frase motivacional ----------------------->
             <article class="panel panel-frase">
               <blockquote class="frase">Frase motivacional</blockquote>
               <p class="autor">— Nombre Autor</p>
             </article>
 
-            <!------------------- Tarea en curso ----------------------->
             <article class="panel panel-trabajando">
               <h2 class="titulo-panel">Trabajando</h2>
 
-              <!-- La tarea en proceso (o el mensaje si no hay) la dibuja renderTrabajando() desde js/trabajando.js -->
               <div class="contenido-trabajando" id="contenidoTrabajando" aria-live="polite"></div>
             </article>
           </div>
         </section>
 
-        <!------------------- Sección Tareas ----------------------->
         <section class="tab-pane fade vista" id="vistaTareas" role="tabpanel" aria-labelledby="tabTareas" tabindex="0">
-          <!------------------- Formulario ----------------------->
           <form class="panel panel-formulario" id="formTarea">
             <h2 class="titulo-panel">Nueva tarea</h2>
 
@@ -145,7 +132,6 @@
               <input type="date" class="form-control" id="fechaEntrega" name="fechaEntrega">
             </div>
 
-            <!------------------- Alerta de error ----------------------->
             <div class="alert alert-danger alerta-form d-none" id="alertaError" role="alert"></div>
 
             <div class="botones-form">
@@ -154,21 +140,19 @@
             </div>
           </form>
 
-          <!------------------- Lista de tareas ----------------------->
           <section class="panel panel-lista">
             <div class="cabecera-lista">
               <h2 class="titulo-panel">Mis tareas</h2>
               <div class="filtros" role="group" aria-label="Filtrar tareas por estado">
-                <button type="button" class="btn btn-filtro active">Todas</button>
-                <button type="button" class="btn btn-filtro">Pendiente</button>
-                <button type="button" class="btn btn-filtro">En proceso</button>
-                <button type="button" class="btn btn-filtro">Completada</button>
+                <button type="button" class="btn btn-filtro active" data-filtro="TODAS" aria-pressed="true">Todas</button>
+                <button type="button" class="btn btn-filtro" data-filtro="PORHACER" aria-pressed="false">Pendiente</button>
+                <button type="button" class="btn btn-filtro" data-filtro="ENPROCESO" aria-pressed="false">En proceso</button>
+                <button type="button" class="btn btn-filtro" data-filtro="DONE" aria-pressed="false">Completada</button>
               </div>
             </div>
 
             <div class="lista-tareas">
               <div class="row row-cols-2 g-3" id="listaTareas">
-                <!-- Las tarjetas las dibuja taskManager.render() desde js/taskManager.js -->
               </div>
             </div>
           </section>
@@ -178,22 +162,17 @@
     </div>
   </div>
 
-  <!-- Reproductor de YouTube escondido: solo se usa su audio, la API reemplaza el div por el iframe
-       Va fuera de las pestañas para que no quede dentro de una vista oculta (Home) y suene desde que se entra al sitio -->
   <div class="musica-video" aria-hidden="true">
     <div id="reproductorYT"></div>
   </div>
 
-  <!-- Bootstrap JS (CDN) -->
   <script
     src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"
     integrity="sha384-YvpcrYf0tY3lHB60NNkmXc5s9fDVZLESaAA55NDzOxhy9GkcIdslK1eN7N6jIeHz"
     crossorigin="anonymous"></script>
 
-  <!-- Lógica propia (taskManager.js va primero porque index.js usa la clase) -->
   <script src="js/taskManager.js" defer></script>
   <script src="js/calendario.js" defer></script>
-  <script src="js/trabajando.js" defer></script>
   <script src="js/musica.js" defer></script>
   <script src="js/index.js" defer></script>
 </body>

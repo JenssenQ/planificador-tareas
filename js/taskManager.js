@@ -1,17 +1,17 @@
-/* SPRINT 2 y 3 · TAREAS 4, 5, 6, 7 y 8: CLASE TASKMANAGER */
-
-/* Para cada estado guardado en la tarea: el texto del badge y su clase de color */
 const ESTADOS = {
     PORHACER: { texto: "Pendiente", clase: "estado-pendiente" },
     ENPROCESO: { texto: "En proceso", clase: "estado-en-proceso" },
     DONE: { texto: "Completada", clase: "estado-completada" }
 };
 
-/* Nombres cortos de los meses para mostrar la fecha de entrega */
+const MENSAJES_FILTRO = {
+    PORHACER: "No tienes tareas pendientes.",
+    ENPROCESO: "No tienes tareas en proceso.",
+    DONE: "Aún no has completado ninguna tarea."
+};
+
 const MESES = ["ene", "feb", "mar", "abr", "may", "jun", "jul", "ago", "sep", "oct", "nov", "dic"];
 
-/* Cambia los caracteres especiales del texto para que lo que escribe el usuario
-   se vea como texto y nunca se ejecute como HTML */
 function escapeHtml(texto) {
     return String(texto)
         .replace(/&/g, "&amp;")
@@ -21,11 +21,16 @@ function escapeHtml(texto) {
         .replace(/'/g, "&#39;");
 }
 
-/* Convierte una fecha 2026-11-08 en 08 nov (si no es de este año tambien muestra el año) */
+function fechaClave(fecha) {
+    const mes = String(fecha.getMonth() + 1).padStart(2, "0");
+    const dia = String(fecha.getDate()).padStart(2, "0");
+
+    return fecha.getFullYear() + "-" + mes + "-" + dia;
+}
+
 function formatDate(fecha) {
     const partes = String(fecha).split("-");
 
-    /* Si la fecha no viene con el formato esperado la mostramos tal cual */
     if (partes.length !== 3 || MESES[Number(partes[1]) - 1] === undefined) {
         return escapeHtml(fecha);
     }
@@ -39,19 +44,23 @@ function formatDate(fecha) {
     return texto;
 }
 
-/* Devuelve el HTML de la tarjeta de una tarea
-   El article lleva data-task-id (el id de la tarea) para saber de que tarea es cada boton */
-function createTaskHtml(id, name, description, dueDate, status) {
+function isValidTask(task) {
+    return Boolean(task)
+        && typeof task === "object"
+        && Number.isFinite(task.id)
+        && typeof task.name === "string"
+        && typeof task.description === "string"
+        && typeof task.dueDate === "string";
+}
 
+function createTaskHtml(id, name, description, dueDate, status) {
     const estado = ESTADOS[status] || ESTADOS.PORHACER;
     const completada = status === "DONE";
 
-    /* Si esta completada el boton ofrece volver atras, si no, ofrece completarla */
     const botonCompletar = completada
         ? '<i class="bi bi-arrow-counterclockwise"></i> Volver a pendiente'
         : '<i class="bi bi-check-circle"></i> Completar';
 
-    /* Solo una tarea pendiente se puede empezar */
     const ocultarEmpezar = status === "PORHACER" ? "" : " hidden";
 
     return `
@@ -74,28 +83,83 @@ function createTaskHtml(id, name, description, dueDate, status) {
         </div>`;
 }
 
-/* Esta clase administra las tareas de la aplicacion:
-   las guarda en un array, las agrega, las elimina, las dibuja y las conserva en localStorage */
-class TaskManager {
+function workingEmptyHtml(pendientes, total) {
+    if (pendientes > 0) {
+        const texto = pendientes === 1
+            ? "Tienes 1 tarea pendiente. Pulsa Empezar en la tarjeta para verla aquí."
+            : "Tienes " + pendientes + " tareas pendientes. Pulsa Empezar en una de ellas para verla aquí.";
 
-    /* currentId empieza en 0 si al crear el TaskManager no le pasamos otro valor */
-    constructor(currentId = 0) {
-
-        /* Aqui se guardan las tareas, empieza como un array vacio */
-        this.tasks = [];
-
-        /* Contador para darle un id diferente a cada tarea */
-        this.currentId = currentId;
+        return `
+            <div class="trabajando-vacio">
+              <i class="bi bi-book"></i>
+              <h3 class="trabajando-vacio-titulo">No estás trabajando en nada ahora</h3>
+              <p class="trabajando-vacio-texto">${texto}</p>
+              <button type="button" class="btn btn-limpiar btn-ir-tareas" id="btnIrTareas">
+                Ir a Tareas <i class="bi bi-arrow-right"></i>
+              </button>
+            </div>`;
     }
 
-    /* Crea una tarea nueva y la guarda en el array tasks
-       Si no le pasamos estado, la tarea empieza como PORHACER */
-    addTask(name, description, dueDate, status = "PORHACER") {
+    const texto = total > 0
+        ? "Completaste todas tus tareas."
+        : "No hay nada pendiente por ahora.";
 
-        /* Primero subimos el contador para que el id nunca se repita */
+    return `
+        <div class="trabajando-vacio">
+          <i class="bi bi-book"></i>
+          <h3 class="trabajando-vacio-titulo">¡Estás al día!</h3>
+          <p class="trabajando-vacio-texto">${texto}</p>
+        </div>`;
+}
+
+function workingTaskHtml(task, otras) {
+    let texto = "Márcala como finalizada para pasar a la siguiente.";
+
+    if (otras === 1) {
+        texto = "Después sigue 1 tarea más en proceso.";
+    } else if (otras > 1) {
+        texto = "Después siguen " + otras + " tareas más en proceso.";
+    }
+
+    return `
+        <div class="row g-4 flex-grow-1 align-items-center">
+          <div class="col-6">
+            <article class="card tarjeta-tarea">
+              <div class="card-body">
+                <div class="encabezado-tarjeta">
+                  <span class="badge rounded-pill estado-tarea ${ESTADOS.ENPROCESO.clase}">${ESTADOS.ENPROCESO.texto}</span>
+                  <small class="fecha-tarea">Entrega: ${formatDate(task.dueDate)}</small>
+                </div>
+                <h3 class="card-title">${escapeHtml(task.name)}</h3>
+                <p class="card-text">${escapeHtml(task.description)}</p>
+              </div>
+            </article>
+          </div>
+
+          <div class="col-6">
+            <div class="columna-terminar">
+              <div>
+                <h3 class="pregunta-terminar">¿Terminaste la tarea?</h3>
+                <p class="texto-terminar">${texto}</p>
+              </div>
+              <button class="btn btn-agregar w-100" id="btnFinalizarTarea" type="button" data-task-id="${task.id}">
+                <i class="bi bi-check-lg"></i> Finalizar tarea
+              </button>
+            </div>
+          </div>
+        </div>`;
+}
+
+class TaskManager {
+    constructor(currentId = 0) {
+        this.tasks = [];
+        this.currentId = currentId;
+        this.filter = "TODAS";
+    }
+
+    addTask(name, description, dueDate, status = "PORHACER") {
         this.currentId++;
 
-        /* Despues agregamos la tarea al final del array */
         this.tasks.push({
             id: this.currentId,
             name: name,
@@ -105,15 +169,10 @@ class TaskManager {
         });
     }
 
-    /* Elimina la tarea que tenga ese id
-       Armamos un array nuevo con todas las tareas menos la que se quiere borrar */
     deleteTask(taskId) {
-
         const newTasks = [];
 
         for (let task of this.tasks) {
-
-            /* Solo pasan las tareas con un id diferente al que queremos eliminar */
             if (task.id !== taskId) {
                 newTasks.push(task);
             }
@@ -122,9 +181,7 @@ class TaskManager {
         this.tasks = newTasks;
     }
 
-    /* Busca una tarea por su id y la devuelve (si no existe devuelve undefined) */
     getTaskById(taskId) {
-
         let foundTask;
 
         for (let task of this.tasks) {
@@ -136,12 +193,9 @@ class TaskManager {
         return foundTask;
     }
 
-    /* Dibuja en la lista las tarjetas de todas las tareas que hay en this.tasks */
     render() {
-
         const lista = document.querySelector("#listaTareas");
 
-        /* Si no hay tareas mostramos un mensaje en lugar de dejar la lista vacia */
         if (this.tasks.length === 0) {
             lista.innerHTML = '<div class="col-12"><p class="lista-vacia">Aún no tienes tareas. Crea la primera con el formulario.</p></div>';
             return;
@@ -150,63 +204,79 @@ class TaskManager {
         let html = "";
 
         for (let task of this.tasks) {
-            html += createTaskHtml(task.id, task.name, task.description, task.dueDate, task.status);
+            if (this.filter === "TODAS" || task.status === this.filter) {
+                html += createTaskHtml(task.id, task.name, task.description, task.dueDate, task.status);
+            }
+        }
+
+        if (html === "") {
+            html = '<div class="col-12"><p class="lista-vacia">' + MENSAJES_FILTRO[this.filter] + '</p></div>';
         }
 
         lista.innerHTML = html;
     }
 
-    /* SPRINT 3 · TAREA 8 (PASO 1): guarda las tareas y el contador en localStorage
-       localStorage solo guarda texto (String), por eso las tareas pasan por JSON.stringify
-       y el currentId se convierte a String */
-    save() {
-        try {
-            const tasksJson = JSON.stringify(this.tasks);
-            localStorage.setItem("tasks", tasksJson);
+    renderWorking() {
+        const contenedor = document.querySelector("#contenidoTrabajando");
+        const enProceso = [];
+        let pendientes = 0;
 
-            const currentId = String(this.currentId);
-            localStorage.setItem("currentId", currentId);
-        } catch (error) {
-            console.log("No se pudo guardar en localStorage: " + error.message);
+        for (let task of this.tasks) {
+            if (task.status === "ENPROCESO") {
+                enProceso.push(task);
+            } else if (task.status === "PORHACER") {
+                pendientes++;
+            }
+        }
+
+        if (enProceso.length === 0) {
+            contenedor.innerHTML = workingEmptyHtml(pendientes, this.tasks.length);
+        } else {
+            contenedor.innerHTML = workingTaskHtml(enProceso[0], enProceso.length - 1);
         }
     }
 
-    /* SPRINT 3 · TAREA 8 (PASO 2): recupera lo guardado en localStorage
-       Devuelve true si habia tareas guardadas y false si es la primera vez */
+    save() {
+        try {
+            localStorage.setItem("tasks", JSON.stringify(this.tasks));
+            localStorage.setItem("currentId", String(this.currentId));
+        } catch (error) {
+            console.warn("No se pudo guardar en localStorage: " + error.message);
+        }
+    }
+
     load() {
         try {
             const tasksJson = localStorage.getItem("tasks");
 
-            /* Si no hay tareas guardadas (primera vez) no hay nada que cargar */
             if (!tasksJson) {
                 return false;
             }
 
-            /* JSON.parse convierte el texto otra vez en un arreglo de tareas */
             const tareas = JSON.parse(tasksJson);
 
-            /* Si lo guardado no es una lista de tareas lo ignoramos */
             if (!Array.isArray(tareas)) {
                 return false;
             }
 
-            this.tasks = tareas;
+            this.tasks = [];
 
-            /* Las tareas guardadas antes de la Tarea 7 usaban COMPLETADA, ahora el estado se llama DONE */
-            for (let task of this.tasks) {
+            for (let task of tareas) {
+                if (!isValidTask(task)) {
+                    continue;
+                }
+
                 if (task.status === "COMPLETADA") {
                     task.status = "DONE";
+                } else if (!ESTADOS[task.status]) {
+                    task.status = "PORHACER";
                 }
+
+                this.tasks.push(task);
             }
 
-            /* El currentId se guardo como texto, lo volvemos a convertir en numero */
-            const currentId = localStorage.getItem("currentId");
+            this.currentId = Number(localStorage.getItem("currentId")) || 0;
 
-            if (currentId) {
-                this.currentId = Number(currentId) || 0;
-            }
-
-            /* El contador nunca puede quedar por debajo del id mas alto, asi no se repite ninguno */
             for (let task of this.tasks) {
                 if (task.id > this.currentId) {
                     this.currentId = task.id;
@@ -214,9 +284,8 @@ class TaskManager {
             }
 
             return true;
-
         } catch (error) {
-            console.log("No se pudo leer localStorage: " + error.message);
+            console.warn("No se pudo leer localStorage: " + error.message);
             return false;
         }
     }

@@ -1,15 +1,7 @@
-/* REPRODUCTOR DE MUSICA (panel Musica de Home)
-   Usa la API de reproductor de YouTube (IFrame Player API): el video de YouTube esta escondido
-   (solo se usa su sonido) y los controles son propios, con el diseno del organizador:
-   pausa/play, barra de duracion y volumen
-   La musica empieza sola al entrar al sitio */
-
-/* Video que suena (lo que va despues de v= en el enlace de YouTube) */
 const VIDEO_YOUTUBE = "rZjBLC8e2Es";
 
 const VOLUMEN_INICIAL = 70;
 
-/* Elementos del panel */
 const panelMusica = document.querySelector("#panelMusica");
 const infoMusica = document.querySelector("#infoMusica");
 const textoEstado = document.querySelector("#textoEstado");
@@ -22,29 +14,21 @@ const rangoProgreso = document.querySelector("#rangoProgreso");
 const tiempoActual = document.querySelector("#tiempoActual");
 const tiempoTotal = document.querySelector("#tiempoTotal");
 
-/* reproductor es el objeto de YouTube, temporizador actualiza la barra mientras suena */
 let reproductor = null;
 let temporizador = null;
 let arrastrandoProgreso = false;
 
-/* Estado del reproductor, para mostrar la linea de estado (Cargando, Sonando ahora, En pausa...) */
 let listo = false;
 let estadoActual = -1;
 let hayError = false;
 
-/* Los navegadores no dejan que una pagina ponga musica con sonido sin que la persona haya hecho clic antes
-   Si pasa eso, la musica empieza en silencio y se activa el sonido con el primer clic o tecla */
 let silenciadoPorAutoplay = false;
 let intentosAutoplay = 0;
 
-/* Temporizador del fundido de volumen */
 let fundido = null;
 
-/* Si el sonido esta silenciado. Se guarda aqui porque reproductor.isMuted() se actualiza con retraso
-   (YouTube responde despues) y justo despues de mute() o unMute() todavia devuelve el valor anterior */
 let silenciado = false;
 
-/* Silencia o quita el silencio y actualiza el icono al instante */
 function ponerSilencio(valor) {
     silenciado = valor;
 
@@ -57,7 +41,6 @@ function ponerSilencio(valor) {
     actualizarIconoVolumen();
 }
 
-/* Convierte segundos en 3:07 (o 1:03:07 si dura mas de una hora) */
 function formatTiempo(segundos) {
     const total = Math.floor(segundos || 0);
     const horas = Math.floor(total / 3600);
@@ -71,7 +54,6 @@ function formatTiempo(segundos) {
     return minutos + ":" + seg;
 }
 
-/* Pinta de amarillo la parte recorrida de una barra (el CSS usa la variable --relleno) */
 function pintarRango(rango) {
     const max = Number(rango.max) || 1;
     const porcentaje = (Number(rango.value) / max) * 100;
@@ -79,15 +61,12 @@ function pintarRango(rango) {
     rango.style.setProperty("--relleno", porcentaje + "%");
 }
 
-/* Muestra un mensaje en el lugar del titulo (cargando, errores)
-   El title deja ver el texto completo al pasar el mouse si esta recortado */
 function mostrarMensajeMusica(titulo, autor) {
     tituloCancion.textContent = titulo;
     tituloCancion.title = titulo;
     autorCancion.textContent = autor || "";
 }
 
-/* LINEA DE ESTADO: dice que esta pasando y activa el ecualizador y los avisos del CSS con clases en el panel */
 function actualizarEstadoMusica() {
     const sonando = listo && estadoActual === YT.PlayerState.PLAYING;
     let texto = "Cargando";
@@ -109,11 +88,9 @@ function actualizarEstadoMusica() {
     panelMusica.classList.toggle("cargando", texto === "Cargando");
     infoMusica.classList.toggle("con-error", hayError);
 
-    /* El boton de volumen pulsa mientras haya que tocar para activar el sonido */
     btnVolumen.classList.toggle("aviso", silenciadoPorAutoplay);
 }
 
-/* Cambia el icono del volumen segun el nivel */
 function actualizarIconoVolumen() {
     const icono = btnVolumen.querySelector("i");
     const sinSonido = silenciado || Number(rangoVolumen.value) === 0;
@@ -130,7 +107,6 @@ function actualizarIconoVolumen() {
     btnVolumen.setAttribute("aria-label", sinSonido ? "Quitar silencio" : "Silenciar");
 }
 
-/* FUNDIDO: el volumen sube poco a poco desde 0 para que nunca "golpee" */
 function subirVolumenSuave(objetivo, duracion) {
     clearInterval(fundido);
 
@@ -153,7 +129,6 @@ function subirVolumenSuave(objetivo, duracion) {
     }, duracion / pasos);
 }
 
-/* Pone el titulo y el canal del video que esta sonando */
 function actualizarInfoCancion() {
     const datos = reproductor.getVideoData();
 
@@ -162,12 +137,10 @@ function actualizarInfoCancion() {
     }
 }
 
-/* Mueve la barra y los tiempos (se ejecuta cada medio segundo mientras suena) */
 function actualizarProgreso() {
     const duracion = reproductor.getDuration();
     const actual = reproductor.getCurrentTime();
 
-    /* Si la persona esta arrastrando la barra no la movemos */
     if (arrastrandoProgreso) {
         return;
     }
@@ -179,11 +152,9 @@ function actualizarProgreso() {
     tiempoActual.textContent = formatTiempo(actual);
     tiempoTotal.textContent = formatTiempo(duracion);
 
-    /* Texto para lectores de pantalla: "0:35 de 1:02:05" */
     rangoProgreso.setAttribute("aria-valuetext", formatTiempo(actual) + " de " + formatTiempo(duracion));
 }
 
-/* AUTOPLAY: primero se intenta con sonido, si el navegador no deja se empieza en silencio */
 function iniciarSilenciada() {
     if (silenciadoPorAutoplay) {
         return;
@@ -195,7 +166,6 @@ function iniciarSilenciada() {
     actualizarEstadoMusica();
 }
 
-/* Se revisa un par de segundos despues de intentar: si no esta sonando (ni cargando) es que el navegador lo bloqueo */
 function comprobarAutoplay() {
     const estado = reproductor.getPlayerState();
 
@@ -203,14 +173,12 @@ function comprobarAutoplay() {
         return;
     }
 
-    /* Todavia cargando: esperamos otro poco (maximo 3 veces) */
     if (estado === YT.PlayerState.BUFFERING && intentosAutoplay < 3) {
         intentosAutoplay++;
         setTimeout(comprobarAutoplay, 2000);
         return;
     }
 
-    /* Si la persona ya pauso la musica no la volvemos a iniciar */
     if (estado === YT.PlayerState.PAUSED) {
         return;
     }
@@ -218,7 +186,6 @@ function comprobarAutoplay() {
     iniciarSilenciada();
 }
 
-/* Al primer clic o tecla en cualquier parte de la pagina se quita el silencio del autoplay (con fundido) */
 function quitarSilencioAutoplay() {
     if (!silenciadoPorAutoplay) {
         return;
@@ -231,9 +198,7 @@ function quitarSilencioAutoplay() {
     actualizarEstadoMusica();
 }
 
-/* Cuando el reproductor esta listo activamos los controles y empezamos a reproducir */
 function alListo() {
-    /* El volumen que se dejo la ultima vez (si no hay, el inicial) */
     let volumen = VOLUMEN_INICIAL;
 
     try {
@@ -243,7 +208,7 @@ function alListo() {
             volumen = Number(guardado);
         }
     } catch (error) {
-        console.log("No se pudo leer el volumen: " + error.message);
+        console.warn("No se pudo leer el volumen: " + error.message);
     }
 
     rangoVolumen.value = volumen;
@@ -253,7 +218,6 @@ function alListo() {
     silenciado = reproductor.isMuted();
     actualizarIconoVolumen();
 
-    /* Los controles empiezan desactivados en el HTML y se activan cuando YouTube esta listo */
     btnPlay.disabled = false;
     btnVolumen.disabled = false;
     rangoVolumen.disabled = false;
@@ -262,12 +226,10 @@ function alListo() {
     listo = true;
     actualizarEstadoMusica();
 
-    /* Intentamos reproducir con sonido y comprobamos si el navegador lo dejo */
     reproductor.playVideo();
     setTimeout(comprobarAutoplay, 2000);
 }
 
-/* Cambia el icono de play/pausa y arranca o detiene el temporizador de la barra */
 function alCambiarEstado(event) {
     const icono = btnPlay.querySelector("i");
     const sonando = event.data === YT.PlayerState.PLAYING;
@@ -283,10 +245,8 @@ function alCambiarEstado(event) {
     if (sonando) {
         temporizador = setInterval(actualizarProgreso, 500);
 
-        /* Si funciona, se acabo cualquier error anterior */
         hayError = false;
 
-        /* Al empezar o reanudar con sonido, el volumen sube con fundido (al saltar en la barra no, ahi solo carga) */
         const veniaDeDetenida = anterior !== YT.PlayerState.BUFFERING && anterior !== YT.PlayerState.PLAYING;
 
         if (veniaDeDetenida && !silenciado) {
@@ -294,7 +254,6 @@ function alCambiarEstado(event) {
         }
     }
 
-    /* El titulo y la duracion ya estan disponibles al cargar o empezar */
     if (event.data === YT.PlayerState.CUED || sonando) {
         actualizarInfoCancion();
     }
@@ -303,7 +262,6 @@ function alCambiarEstado(event) {
     actualizarEstadoMusica();
 }
 
-/* Errores de YouTube: los mas comunes con un mensaje que se entienda */
 function alError(event) {
     let mensaje = "No se pudo reproducir el video (error " + event.data + ")";
     let ayuda = "Recarga la pagina para intentarlo de nuevo";
@@ -322,7 +280,6 @@ function alError(event) {
     actualizarEstadoMusica();
 }
 
-/* La API de YouTube llama a esta funcion cuando termina de cargar */
 function crearReproductor() {
     reproductor = new YT.Player("reproductorYT", {
         width: "100%",
@@ -330,10 +287,10 @@ function crearReproductor() {
         videoId: VIDEO_YOUTUBE,
         playerVars: {
             autoplay: 1,
-            controls: 0,        // sin los controles de YouTube, usamos los nuestros
+            controls: 0,
             disablekb: 1,
             fs: 0,
-            loop: 1,            // al terminar vuelve a empezar (loop necesita playlist con el mismo id)
+            loop: 1,
             playlist: VIDEO_YOUTUBE,
             modestbranding: 1,
             rel: 0,
@@ -349,8 +306,6 @@ function crearReproductor() {
     });
 }
 
-/* BOTONES */
-
 btnPlay.addEventListener("click", function () {
     if (reproductor.getPlayerState() === YT.PlayerState.PLAYING) {
         reproductor.pauseVideo();
@@ -359,7 +314,6 @@ btnPlay.addEventListener("click", function () {
     }
 });
 
-/* BARRA DE DURACION: mientras se arrastra solo mostramos el tiempo, al soltar saltamos a ese momento */
 rangoProgreso.addEventListener("input", function () {
     arrastrandoProgreso = true;
     pintarRango(rangoProgreso);
@@ -371,17 +325,14 @@ rangoProgreso.addEventListener("change", function () {
     arrastrandoProgreso = false;
 });
 
-/* VOLUMEN */
 rangoVolumen.addEventListener("input", function () {
     const volumen = Number(rangoVolumen.value);
 
-    /* Si la persona toca el volumen, ya decidio ella: se cancela el fundido y no se quita el silencio sola */
     clearInterval(fundido);
     silenciadoPorAutoplay = false;
 
     reproductor.setVolume(volumen);
 
-    /* Si estaba en silencio y se sube el volumen, se quita el silencio */
     if (volumen > 0 && silenciado) {
         ponerSilencio(false);
     }
@@ -394,7 +345,7 @@ rangoVolumen.addEventListener("input", function () {
     try {
         localStorage.setItem("volumenMusica", String(volumen));
     } catch (error) {
-        console.log("No se pudo guardar el volumen: " + error.message);
+        console.warn("No se pudo guardar el volumen: " + error.message);
     }
 });
 
@@ -412,15 +363,9 @@ btnVolumen.addEventListener("click", function () {
     actualizarEstadoMusica();
 });
 
-/* Primer clic o tecla en la pagina: quita el silencio si la musica empezo en silencio
-   (va en el document y se ejecuta despues de los botones, por eso los botones ya apagaron la bandera si les tocaba) */
 document.addEventListener("click", quitarSilencioAutoplay);
 document.addEventListener("keydown", quitarSilencioAutoplay);
 
-/* CARGAR LA API DE YOUTUBE */
-
-/* Abierta con doble clic (file://) YouTube no deja cargar el video porque no hay una direccion web de origen
-   Con Live Server (http://127.0.0.1) o GitHub Pages (https) si funciona */
 if (location.protocol === "file:") {
     hayError = true;
     textoEstado.textContent = "No disponible";
@@ -430,7 +375,6 @@ if (location.protocol === "file:") {
     panelMusica.classList.add("cargando");
     mostrarMensajeMusica("Cargando musica...", "");
 
-    /* La API llama a onYouTubeIframeAPIReady cuando esta lista, por eso se define antes de cargar el script */
     window.onYouTubeIframeAPIReady = crearReproductor;
 
     const scriptYouTube = document.createElement("script");
