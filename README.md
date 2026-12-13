@@ -25,10 +25,14 @@ planificador-tareas/
 ├── css/
 │   └── styles.css
 ├── js/
+│   ├── calendario.js
 │   ├── index.js
-│   └── taskManager.js
+│   ├── musica.js
+│   ├── taskManager.js
+│   └── zoom.js
 ├── img/
-│   └── backgroundOrganizadorTareas.jpg
+│   ├── backgroundOrganizadorTareas.jpg
+│   └── firma.png
 └── README.md
 ```
 
@@ -37,6 +41,8 @@ planificador-tareas/
 - Las tareas las administra la clase `TaskManager` (`js/taskManager.js`): agregar, eliminar, cambiar de estado, dibujar la lista y guardar.
 - Una tarea nueva empieza como **Pendiente**; con **Empezar** pasa a **En proceso** y con **Completar** a **Completada**.
 - **Eliminar** quita la tarjeta de la lista y del almacenamiento.
+- El calendario de **Home** (`js/calendario.js`) muestra el mes, se cambia con las flechas, el botón **Hoy** vuelve al mes actual y marca con un punto los días con tareas (naranja, como la etiqueta Pendiente, si falta alguna; verde si todas están completadas).
+- El reproductor de **Home** (`js/musica.js`) usa la API de reproductor de YouTube con controles propios: pausa/play, barra de duración con tiempo y volumen (se recuerda). La música empieza sola al entrar; si el navegador no deja iniciar con sonido, empieza en silencio y el sonido se activa con el primer clic. Una línea de estado (Cargando, Sonando ahora, En pausa) con un ecualizador animado muestra qué pasa, el volumen sube con un fundido suave y los errores se muestran con el estilo de las alertas. El video se cambia en `VIDEO_YOUTUBE`. YouTube no reproduce desde un archivo local, hay que abrir el proyecto con Live Server o desde GitHub Pages.
 - Todo se guarda en el `localStorage` del navegador, por eso las tareas siguen ahí al recargar la página.
 
 ## Metodología

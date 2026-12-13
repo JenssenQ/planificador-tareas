@@ -20,153 +20,192 @@
 
   <!-- Estilos propios -->
   <link rel="stylesheet" href="css/styles.css">
+  <!-- Detecta el zoom del navegador (va sin defer para que la ventana salga ya con la escala correcta) -->
+  <script src="js/zoom.js"></script>
 </head>
 <body>
   <!------------------- Ventana del organizador ----------------------->
-  <div class="ventana">
+  <div class="escenario">
+    <div class="ventana">
 
-    <!------------------- Navbar ----------------------->
-    <header class="barra-nav">
-      <a class="logo" href="index.html">Logo - firma</a>
+      <!------------------- Navbar ----------------------->
+      <header class="barra-nav">
+        <a class="logo" href="index.html" aria-label="Inicio - Firma de Jenssen Quintero">
+          <img src="img/firma.png" alt="Firma de Jenssen Quintero">
+        </a>
 
-      <ul class="nav nav-pills nav-pildora" id="menuVistas" role="tablist">
-        <li class="nav-item" role="presentation">
-          <button class="nav-link" id="tabHome" data-bs-toggle="pill" data-bs-target="#vistaHome" type="button"
-            role="tab" aria-controls="vistaHome" aria-selected="false">Home</button>
-        </li>
-        <li class="nav-item" role="presentation">
-          <button class="nav-link active" id="tabTareas" data-bs-toggle="pill" data-bs-target="#vistaTareas" type="button"
-            role="tab" aria-controls="vistaTareas" aria-selected="true">Tareas</button>
-        </li>
-        <li class="nav-item" role="presentation">
-          <button class="nav-link" id="tabCalendario" data-bs-toggle="pill" data-bs-target="#vistaCalendario" type="button"
-            role="tab" aria-controls="vistaCalendario" aria-selected="false">Calendario</button>
-        </li>
-      </ul>
+        <ul class="nav nav-pills nav-pildora" id="menuVistas" role="tablist">
+          <li class="nav-item" role="presentation">
+            <button class="nav-link active" id="tabHome" data-bs-toggle="pill" data-bs-target="#vistaHome" type="button"
+              role="tab" aria-controls="vistaHome" aria-selected="true">Home</button>
+          </li>
+          <li class="nav-item" role="presentation">
+            <button class="nav-link" id="tabTareas" data-bs-toggle="pill" data-bs-target="#vistaTareas" type="button"
+              role="tab" aria-controls="vistaTareas" aria-selected="false">Tareas</button>
+          </li>
+        </ul>
 
-      <button class="btn-perfil" type="button" aria-label="Perfil">
-        <i class="bi bi-person"></i>
-      </button>
-    </header>
+        <button class="btn-perfil" type="button" aria-label="Perfil">
+          <i class="bi bi-person"></i>
+        </button>
+      </header>
 
-    <!------------------- Contenido (cambia con el navbar) ----------------------->
-    <main class="tab-content contenido">
+      <!------------------- Contenido (cambia con el navbar) ----------------------->
+      <main class="tab-content contenido">
 
-      <!------------------- Sección Home ----------------------->
-      <section class="tab-pane fade vista" id="vistaHome" role="tabpanel" aria-labelledby="tabHome" tabindex="0">
+        <!------------------- Sección Home ----------------------->
+        <section class="tab-pane fade show active vista" id="vistaHome" role="tabpanel" aria-labelledby="tabHome" tabindex="0">
 
-        <div class="columna columna-izq">
-          <!------------------- Música ----------------------->
-          <article class="panel panel-musica">
-            <h2 class="titulo-panel">Música</h2>
-          </article>
+          <div class="columna columna-izq">
+            <!------------------- Música ----------------------->
+            <article class="panel panel-musica" id="panelMusica" aria-label="Reproductor de música">
+              <div class="musica-cabecera">
+                <h2 class="titulo-panel">Música</h2>
+                <div class="musica-volumen">
+                  <button type="button" class="btn-musica-icono" id="btnVolumen" aria-label="Silenciar" disabled><i class="bi bi-volume-up-fill"></i></button>
+                  <input type="range" class="rango-musica" id="rangoVolumen" min="0" max="100" value="70" aria-label="Volumen" disabled>
+                </div>
+              </div>
 
-          <!------------------- Calendario ----------------------->
-          <article class="panel panel-calendario">
-            <h2 class="titulo-panel">Calendario</h2>
-          </article>
-        </div>
+              <div class="musica-info" id="infoMusica">
+                <!-- Estado: Cargando, Sonando ahora, En pausa... (el ecualizador solo se mueve mientras suena) -->
+                <div class="musica-estado" aria-live="polite">
+                  <span class="ecualizador" aria-hidden="true"><span></span><span></span><span></span><span></span></span>
+                  <span id="textoEstado">Cargando</span>
+                </div>
+                <p class="musica-titulo" id="tituloCancion">Música</p>
+                <p class="musica-autor" id="autorCancion"></p>
+              </div>
 
-        <div class="columna columna-der">
-          <!------------------- Frase motivacional ----------------------->
-          <article class="panel panel-frase">
-            <blockquote class="frase">Frase motivacional</blockquote>
-            <p class="autor">— Nombre Autor</p>
-          </article>
+              <div class="musica-progreso">
+                <span id="tiempoActual">0:00</span>
+                <input type="range" class="rango-musica" id="rangoProgreso" min="0" max="100" value="0" step="1" aria-label="Progreso de la canción" disabled>
+                <span id="tiempoTotal">0:00</span>
+              </div>
 
-          <!------------------- Tarea en curso ----------------------->
-          <article class="panel panel-trabajando">
-            <h2 class="titulo-panel">Trabajando</h2>
+              <div class="musica-controles">
+                <button type="button" class="btn-musica-play" id="btnPlay" aria-label="Pausar" disabled><i class="bi bi-pause-fill"></i></button>
+              </div>
+            </article>
 
-            <div class="row g-4 flex-grow-1 align-items-center">
-              <div class="col-6">
-                <div class="card tarjeta-tarea">
-                  <div class="card-body">
-                    <div class="encabezado-tarjeta">
-                      <span class="badge rounded-pill estado-tarea estado-en-proceso">En proceso</span>
-                      <small class="fecha-tarea">Entrega: 08 nov</small>
+            <!------------------- Calendario ----------------------->
+            <article class="panel panel-calendario" aria-label="Calendario">
+              <div class="calendario-cabecera">
+                <h2 class="titulo-panel" id="tituloCalendario">Calendario</h2>
+                <div class="calendario-controles">
+                  <button type="button" class="btn-calendario btn-calendario-hoy" id="btnHoy">Hoy</button>
+                  <button type="button" class="btn-calendario" id="btnMesAnterior" aria-label="Mes anterior"><i class="bi bi-chevron-left"></i></button>
+                  <button type="button" class="btn-calendario" id="btnMesSiguiente" aria-label="Mes siguiente"><i class="bi bi-chevron-right"></i></button>
+                </div>
+              </div>
+              <div class="calendario-semana" aria-hidden="true">
+                <span>L</span><span>M</span><span>M</span><span>J</span><span>V</span><span>S</span><span>D</span>
+              </div>
+              <!-- Los días los dibuja renderCalendario() desde js/calendario.js -->
+              <div class="calendario-dias" id="diasCalendario"></div>
+            </article>
+          </div>
+
+          <div class="columna columna-der">
+            <!------------------- Frase motivacional ----------------------->
+            <article class="panel panel-frase">
+              <blockquote class="frase">Frase motivacional</blockquote>
+              <p class="autor">— Nombre Autor</p>
+            </article>
+
+            <!------------------- Tarea en curso ----------------------->
+            <article class="panel panel-trabajando">
+              <h2 class="titulo-panel">Trabajando</h2>
+
+              <div class="row g-4 flex-grow-1 align-items-center">
+                <div class="col-6">
+                  <div class="card tarjeta-tarea">
+                    <div class="card-body">
+                      <div class="encabezado-tarjeta">
+                        <span class="badge rounded-pill estado-tarea estado-en-proceso">En proceso</span>
+                        <small class="fecha-tarea">Entrega: 08 nov</small>
+                      </div>
+                      <h3 class="card-title">Terminar la landing page</h3>
+                      <p class="card-text">Maquetar la sección de inicio con Bootstrap y revisar que se vea bien en celular.</p>
                     </div>
-                    <h3 class="card-title">Terminar la landing page</h3>
-                    <p class="card-text">Maquetar la sección de inicio con Bootstrap y revisar que se vea bien en celular.</p>
+                  </div>
+                </div>
+
+                <div class="col-6">
+                  <div class="columna-terminar">
+                    <div>
+                      <h3 class="pregunta-terminar">¿Terminaste la tarea?</h3>
+                      <p class="texto-terminar">Márcala como finalizada para pasar a la siguiente.</p>
+                    </div>
+                    <button class="btn btn-agregar w-100" id="btnFinalizarTarea" type="button">
+                      <i class="bi bi-check-lg"></i> Finalizar tarea
+                    </button>
                   </div>
                 </div>
               </div>
-
-              <div class="col-6">
-                <div class="columna-terminar">
-                  <div>
-                    <h3 class="pregunta-terminar">¿Terminaste la tarea?</h3>
-                    <p class="texto-terminar">Márcala como finalizada para pasar a la siguiente.</p>
-                  </div>
-                  <button class="btn btn-agregar w-100" id="btnFinalizarTarea" type="button">
-                    <i class="bi bi-check-lg"></i> Finalizar tarea
-                  </button>
-                </div>
-              </div>
-            </div>
-          </article>
-        </div>
-      </section>
-
-      <!------------------- Sección Tareas ----------------------->
-      <section class="tab-pane fade show active vista" id="vistaTareas" role="tabpanel" aria-labelledby="tabTareas" tabindex="0">
-        <!------------------- Formulario ----------------------->
-        <form class="panel panel-formulario" id="formTarea">
-          <h2 class="titulo-panel">Nueva tarea</h2>
-
-          <div class="grupo-campo">
-            <label for="nombreTarea" class="form-label">Nombre</label>
-            <input type="text" class="form-control" id="nombreTarea" name="nombreTarea" placeholder="Nombre de la tarea">
-          </div>
-
-          <div class="grupo-campo">
-            <label for="descripcionTarea" class="form-label">Descripción</label>
-            <textarea class="form-control" id="descripcionTarea" name="descripcionTarea" rows="3"
-              placeholder="Descripción de la tarea"></textarea>
-          </div>
-
-          <div class="grupo-campo">
-            <label for="fechaEntrega" class="form-label">Fecha de entrega</label>
-            <input type="date" class="form-control" id="fechaEntrega" name="fechaEntrega">
-          </div>
-
-          <!------------------- Alerta de error ----------------------->
-          <div class="alert alert-danger alerta-form d-none" id="alertaError" role="alert"></div>
-
-          <div class="botones-form">
-            <button type="submit" class="btn btn-agregar">Agregar tarea</button>
-            <button type="reset" class="btn btn-limpiar">Limpiar</button>
-          </div>
-        </form>
-
-        <!------------------- Lista de tareas ----------------------->
-        <section class="panel panel-lista">
-          <div class="cabecera-lista">
-            <h2 class="titulo-panel">Mis tareas</h2>
-            <div class="filtros" role="group" aria-label="Filtrar tareas por estado">
-              <button type="button" class="btn btn-filtro active">Todas</button>
-              <button type="button" class="btn btn-filtro">Pendiente</button>
-              <button type="button" class="btn btn-filtro">En proceso</button>
-              <button type="button" class="btn btn-filtro">Completada</button>
-            </div>
-          </div>
-
-          <div class="lista-tareas">
-            <div class="row row-cols-2 g-3" id="listaTareas">
-              <!-- Las tarjetas las dibuja taskManager.render() desde js/taskManager.js -->
-            </div>
+            </article>
           </div>
         </section>
-      </section>
 
-      <!------------------- Sección Calendario ----------------------->
-      <section class="tab-pane fade vista" id="vistaCalendario" role="tabpanel" aria-labelledby="tabCalendario" tabindex="0">
-        <article class="panel panel-calendario flex-fill">
-          <h2 class="titulo-panel">Calendario</h2>
-        </article>
-      </section>
+        <!------------------- Sección Tareas ----------------------->
+        <section class="tab-pane fade vista" id="vistaTareas" role="tabpanel" aria-labelledby="tabTareas" tabindex="0">
+          <!------------------- Formulario ----------------------->
+          <form class="panel panel-formulario" id="formTarea">
+            <h2 class="titulo-panel">Nueva tarea</h2>
 
-    </main>
+            <div class="grupo-campo">
+              <label for="nombreTarea" class="form-label">Nombre</label>
+              <input type="text" class="form-control" id="nombreTarea" name="nombreTarea" placeholder="Nombre de la tarea">
+            </div>
+
+            <div class="grupo-campo">
+              <label for="descripcionTarea" class="form-label">Descripción</label>
+              <textarea class="form-control" id="descripcionTarea" name="descripcionTarea" rows="3"
+                placeholder="Descripción de la tarea"></textarea>
+            </div>
+
+            <div class="grupo-campo">
+              <label for="fechaEntrega" class="form-label">Fecha de entrega</label>
+              <input type="date" class="form-control" id="fechaEntrega" name="fechaEntrega">
+            </div>
+
+            <!------------------- Alerta de error ----------------------->
+            <div class="alert alert-danger alerta-form d-none" id="alertaError" role="alert"></div>
+
+            <div class="botones-form">
+              <button type="submit" class="btn btn-agregar">Agregar tarea</button>
+              <button type="reset" class="btn btn-limpiar">Limpiar</button>
+            </div>
+          </form>
+
+          <!------------------- Lista de tareas ----------------------->
+          <section class="panel panel-lista">
+            <div class="cabecera-lista">
+              <h2 class="titulo-panel">Mis tareas</h2>
+              <div class="filtros" role="group" aria-label="Filtrar tareas por estado">
+                <button type="button" class="btn btn-filtro active">Todas</button>
+                <button type="button" class="btn btn-filtro">Pendiente</button>
+                <button type="button" class="btn btn-filtro">En proceso</button>
+                <button type="button" class="btn btn-filtro">Completada</button>
+              </div>
+            </div>
+
+            <div class="lista-tareas">
+              <div class="row row-cols-2 g-3" id="listaTareas">
+                <!-- Las tarjetas las dibuja taskManager.render() desde js/taskManager.js -->
+              </div>
+            </div>
+          </section>
+        </section>
+
+      </main>
+    </div>
+  </div>
+
+  <!-- Reproductor de YouTube escondido: solo se usa su audio, la API reemplaza el div por el iframe
+       Va fuera de las pestañas para que no quede dentro de una vista oculta (Home) y suene desde que se entra al sitio -->
+  <div class="musica-video" aria-hidden="true">
+    <div id="reproductorYT"></div>
   </div>
 
   <!-- Bootstrap JS (CDN) -->
@@ -177,6 +216,8 @@
 
   <!-- Lógica propia (taskManager.js va primero porque index.js usa la clase) -->
   <script src="js/taskManager.js" defer></script>
+  <script src="js/calendario.js" defer></script>
+  <script src="js/musica.js" defer></script>
   <script src="js/index.js" defer></script>
 </body>
 </html>

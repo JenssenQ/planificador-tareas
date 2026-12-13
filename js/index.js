@@ -12,6 +12,10 @@ taskManager.load();
 console.log(taskManager.tasks);
 taskManager.render();
 
+/* El calendario de Home (js/calendario.js) marca los dias con tareas, por eso se dibuja
+   cada vez que cambia la lista de tareas */
+renderCalendario();
+
 /* SPRINT 1 · TAREA 3: VALIDACION DEL FORMULARIO */
 
 /* Seleccionamos el formulario y cada campo por su id */
@@ -117,6 +121,7 @@ formTarea.addEventListener("submit", function (event) {
         /* Guardamos en localStorage y volvemos a dibujar la lista con la tarea nueva */
         taskManager.save();
         taskManager.render();
+        renderCalendario();
 
         /* La tarea nueva queda al final de la lista, nos aseguramos de que se vea */
         listaTareas.lastElementChild.scrollIntoView({ behavior: "smooth", block: "nearest" });
@@ -148,6 +153,7 @@ listaTareas.addEventListener("click", function (event) {
 
         taskManager.save();
         taskManager.render();
+        renderCalendario();
     }
 
     /* Boton Mark As Done (SPRINT 3 · TAREA 7): marca la tarea como DONE
@@ -172,6 +178,7 @@ listaTareas.addEventListener("click", function (event) {
 
         taskManager.save();
         taskManager.render();
+        renderCalendario();
     }
 
     /* Boton Eliminar (SPRINT 2 · TAREA 6) */
@@ -183,5 +190,6 @@ listaTareas.addEventListener("click", function (event) {
         taskManager.deleteTask(taskId);
         taskManager.save();
         taskManager.render();
+        renderCalendario();
     }
 });
