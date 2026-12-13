@@ -1100,6 +1100,55 @@ body {
     flex-direction: column;
 }
 
+/* donde se dibuja la tarea en proceso o el mensaje (ocupa todo el alto que deja el título) */
+.contenido-trabajando {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+}
+
+/* mensaje cuando no hay ninguna tarea en proceso */
+.trabajando-vacio {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    flex: 1;
+    gap: 6px;
+    padding: 0 24px;
+    text-align: center;
+}
+
+.trabajando-vacio > i {
+    font-size: 40px;
+    line-height: 1;
+    color: var(--color-acento);
+}
+
+.trabajando-vacio-titulo {
+    margin: 6px 0 0;
+    font-size: 20px;
+    font-weight: 600;
+}
+
+.trabajando-vacio-texto {
+    max-width: 380px;
+    margin: 0;
+    font-size: 14px;
+    color: var(--color-texto-suave);
+}
+
+.btn-ir-tareas {
+    width: auto;
+    height: 40px;
+    white-space: nowrap;
+    margin-top: 12px;
+    padding: 0 20px;
+    font-size: 14px;
+    font-weight: 600;
+    border-radius: var(--radio-boton);
+}
+
 .columna-terminar {
     display: flex;
     flex-direction: column;

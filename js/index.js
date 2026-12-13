@@ -12,9 +12,10 @@ taskManager.load();
 console.log(taskManager.tasks);
 taskManager.render();
 
-/* El calendario de Home (js/calendario.js) marca los dias con tareas, por eso se dibuja
-   cada vez que cambia la lista de tareas */
+/* El calendario y el panel Trabajando de Home (js/calendario.js y js/trabajando.js) dependen
+   de la lista de tareas, por eso se dibujan cada vez que esta cambia */
 renderCalendario();
+renderTrabajando();
 
 /* SPRINT 1 · TAREA 3: VALIDACION DEL FORMULARIO */
 
@@ -122,6 +123,7 @@ formTarea.addEventListener("submit", function (event) {
         taskManager.save();
         taskManager.render();
         renderCalendario();
+        renderTrabajando();
 
         /* La tarea nueva queda al final de la lista, nos aseguramos de que se vea */
         listaTareas.lastElementChild.scrollIntoView({ behavior: "smooth", block: "nearest" });
@@ -154,6 +156,7 @@ listaTareas.addEventListener("click", function (event) {
         taskManager.save();
         taskManager.render();
         renderCalendario();
+        renderTrabajando();
     }
 
     /* Boton Mark As Done (SPRINT 3 · TAREA 7): marca la tarea como DONE
@@ -179,6 +182,7 @@ listaTareas.addEventListener("click", function (event) {
         taskManager.save();
         taskManager.render();
         renderCalendario();
+        renderTrabajando();
     }
 
     /* Boton Eliminar (SPRINT 2 · TAREA 6) */
@@ -191,5 +195,33 @@ listaTareas.addEventListener("click", function (event) {
         taskManager.save();
         taskManager.render();
         renderCalendario();
+        renderTrabajando();
+    }
+});
+
+
+/* PANEL TRABAJANDO DE HOME: BOTONES DE FINALIZAR TAREA E IR A TAREAS */
+
+/* El panel se dibuja de nuevo cada vez que cambia, por eso un solo EventListener en el contenedor */
+contenidoTrabajando.addEventListener("click", function (event) {
+
+    /* Finalizar tarea: la tarea en proceso pasa a DONE (Completada en la seccion Tareas)
+       y el panel se limpia o pasa a la siguiente tarea en proceso */
+    if (event.target.closest("#btnFinalizarTarea")) {
+
+        const taskId = Number(event.target.closest("#btnFinalizarTarea").dataset.taskId);
+        const task = taskManager.getTaskById(taskId);
+
+        task.status = "DONE";
+
+        taskManager.save();
+        taskManager.render();
+        renderCalendario();
+        renderTrabajando();
+    }
+
+    /* Ir a Tareas: abre la pestaña Tareas para que la persona empiece una */
+    if (event.target.closest("#btnIrTareas")) {
+        bootstrap.Tab.getOrCreateInstance(document.querySelector("#tabTareas")).show();
     }
 });

@@ -117,32 +117,8 @@
             <article class="panel panel-trabajando">
               <h2 class="titulo-panel">Trabajando</h2>
 
-              <div class="row g-4 flex-grow-1 align-items-center">
-                <div class="col-6">
-                  <div class="card tarjeta-tarea">
-                    <div class="card-body">
-                      <div class="encabezado-tarjeta">
-                        <span class="badge rounded-pill estado-tarea estado-en-proceso">En proceso</span>
-                        <small class="fecha-tarea">Entrega: 08 nov</small>
-                      </div>
-                      <h3 class="card-title">Terminar la landing page</h3>
-                      <p class="card-text">Maquetar la sección de inicio con Bootstrap y revisar que se vea bien en celular.</p>
-                    </div>
-                  </div>
-                </div>
-
-                <div class="col-6">
-                  <div class="columna-terminar">
-                    <div>
-                      <h3 class="pregunta-terminar">¿Terminaste la tarea?</h3>
-                      <p class="texto-terminar">Márcala como finalizada para pasar a la siguiente.</p>
-                    </div>
-                    <button class="btn btn-agregar w-100" id="btnFinalizarTarea" type="button">
-                      <i class="bi bi-check-lg"></i> Finalizar tarea
-                    </button>
-                  </div>
-                </div>
-              </div>
+              <!-- La tarea en proceso (o el mensaje si no hay) la dibuja renderTrabajando() desde js/trabajando.js -->
+              <div class="contenido-trabajando" id="contenidoTrabajando" aria-live="polite"></div>
             </article>
           </div>
         </section>
@@ -217,6 +193,7 @@
   <!-- Lógica propia (taskManager.js va primero porque index.js usa la clase) -->
   <script src="js/taskManager.js" defer></script>
   <script src="js/calendario.js" defer></script>
+  <script src="js/trabajando.js" defer></script>
   <script src="js/musica.js" defer></script>
   <script src="js/index.js" defer></script>
 </body>
