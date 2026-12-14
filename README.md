@@ -26,13 +26,18 @@ planificador-tareas/
 │   └── styles.css
 ├── js/
 │   ├── calendario.js
+│   ├── frases.js
 │   ├── index.js
 │   ├── musica.js
 │   ├── taskManager.js
 │   └── zoom.js
 ├── img/
 │   ├── backgroundOrganizadorTareas.jpg
-│   └── firma.png
+│   ├── firma.png
+│   ├── frase-espada.png
+│   ├── frase-luciernaga.png
+│   ├── frase-omega.png
+│   └── frase-sombrero.png
 └── README.md
 ```
 
@@ -45,12 +50,12 @@ planificador-tareas/
 - El calendario de **Home** (`js/calendario.js`) muestra el mes, se cambia con las flechas, el botón **Hoy** vuelve al mes actual y marca con un punto los días con tareas (naranja, como la etiqueta Pendiente, si falta alguna; verde si todas están completadas).
 - El panel **Trabajando** de **Home** (método `renderWorking()` de `TaskManager`) muestra la tarea que está En proceso (la primera de la lista si hay varias). **Finalizar tarea** la pasa a Completada y el panel pasa a la siguiente en proceso. Si no hay ninguna, invita a empezar una (si hay pendientes) o dice que estás al día.
 - El reproductor de **Home** (`js/musica.js`) usa la API de reproductor de YouTube con controles propios: pausa/play, barra de duración con tiempo y volumen (se recuerda). La música empieza sola al entrar; si el navegador no deja iniciar con sonido, empieza en silencio y el sonido se activa con el primer clic. Una línea de estado (Cargando, Sonando ahora, En pausa) con un ecualizador animado muestra qué pasa, el volumen sube con un fundido suave y los errores se muestran con el estilo de las alertas. El video se cambia en `VIDEO_YOUTUBE`. YouTube no reproduce desde un archivo local, hay que abrir el proyecto con Live Server o desde GitHub Pages.
+- La **frase motivacional** de **Home** (`js/frases.js`) es un carrusel: cada frase tiene texto, autor (el personaje que la dijo) y una imagen con el mismo estilo de trazo que `firma.png`. Cambia sola cada 9 segundos con un fundido, se puede cambiar con los puntitos de abajo y se detiene mientras el mouse o el teclado están sobre el panel. Para agregar una frase se añade un objeto a la lista `FRASES` con `texto`, `autor`, `imagen` y `descripcion` (texto alternativo de la imagen); un `\n` dentro del texto hace un salto de línea.
 - Todo se guarda en el `localStorage` del navegador, por eso las tareas siguen ahí al recargar la página. Al cargar se descartan las entradas guardadas que no sean tareas válidas.
 
 ## Pendiente
 
 - **Editar tareas:** todavía no existe (el ciclo actual es crear, ver, empezar, completar y eliminar).
-- **Frase motivacional** de Home: por ahora es un texto fijo de ejemplo.
 - Funcionalidades de los siguientes sprints (consumo de APIs, backend e integración).
 
 ## Metodología

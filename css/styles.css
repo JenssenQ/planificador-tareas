@@ -1035,9 +1035,40 @@ body {
 }
 
 .panel-frase {
+    position: relative;
     display: flex;
     flex-direction: column;
     justify-content: center;
+    overflow: hidden;
+}
+
+.frases {
+    display: grid;
+}
+
+.frase-slide {
+    grid-area: 1 / 1;
+    display: grid;
+    grid-template-columns: 1fr 230px;
+    align-items: center;
+    column-gap: 24px;
+    opacity: 0;
+    visibility: hidden;
+    transform: translateY(12px) scale(0.985);
+    filter: blur(4px);
+    transition: opacity 0.9s cubic-bezier(0.4, 0, 0.2, 1), transform 1.1s cubic-bezier(0.4, 0, 0.2, 1), filter 0.9s cubic-bezier(0.4, 0, 0.2, 1), visibility 0s linear 1.1s;
+}
+
+.frase-slide.activa {
+    opacity: 1;
+    visibility: visible;
+    transform: none;
+    filter: none;
+    transition: opacity 1.1s cubic-bezier(0.4, 0, 0.2, 1) 0.4s, transform 1.3s cubic-bezier(0.22, 1, 0.36, 1) 0.4s, filter 1.1s cubic-bezier(0.4, 0, 0.2, 1) 0.4s, visibility 0s;
+}
+
+.frase-texto {
+    min-width: 0;
 }
 
 .frase {
@@ -1045,11 +1076,58 @@ body {
     font-size: 26px;
     font-weight: 600;
     text-align: center;
+    text-wrap: pretty;
 }
 
 .autor {
-    margin: 52px 0 0;
+    margin: 36px 0 0;
     font-size: 16px;
+}
+
+.frase-imagen {
+    justify-self: center;
+    width: 100%;
+    max-height: 240px;
+    margin-block: -20px;
+    object-fit: contain;
+    filter: drop-shadow(0 0 8px rgba(255, 255, 255, 0.25));
+}
+
+.frases-puntos {
+    position: absolute;
+    right: 0;
+    bottom: 14px;
+    left: 0;
+    display: flex;
+    justify-content: center;
+    gap: 8px;
+}
+
+.frase-punto {
+    position: relative;
+    width: 8px;
+    height: 8px;
+    padding: 0;
+    background-color: var(--borde-suave);
+    border: 0;
+    border-radius: 4px;
+    transition: width 0.6s cubic-bezier(0.4, 0, 0.2, 1), background-color 0.6s ease;
+}
+
+.frase-punto::after {
+    content: "";
+    position: absolute;
+    inset: -8px -4px;
+}
+
+.frase-punto.activo {
+    width: 22px;
+    background-color: var(--color-acento);
+}
+
+.frase-punto:focus-visible {
+    outline: 2px solid var(--color-acento);
+    outline-offset: 3px;
 }
 
 .panel-trabajando {
@@ -1121,4 +1199,24 @@ body {
     margin: 8px 0 0;
     font-size: 14px;
     color: var(--color-texto-suave);
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .frase-slide,
+    .frase-slide.activa {
+        transform: none;
+        filter: none;
+    }
+
+    .frase-slide {
+        transition: opacity 0.9s ease, visibility 0s linear 0.9s;
+    }
+
+    .frase-slide.activa {
+        transition: opacity 0.9s ease 0.3s, visibility 0s;
+    }
+
+    .frase-punto {
+        transition: none;
+    }
 }
